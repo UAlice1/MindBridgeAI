@@ -101,14 +101,15 @@ The platform operates in two main modes:
 
 ---
 
-## Quick Start
+## 🚀 Quick Start
 
 ### Prerequisites
 - Node.js 18+
 - npm 9+
+- PostgreSQL Database (Neon) - [Free signup](https://neon.tech)
 - Modern browser (Chrome, Edge, Safari, Firefox)
 
-### Installation
+### Full Installation (Frontend + Backend)
 
 ```bash
 # Clone repository
@@ -118,17 +119,49 @@ cd yourvoice-ai
 # Install dependencies
 npm install
 
-# Create environment file
+# Configure environment
 cp .env.example .env
+# Edit .env and add:
+# - VITE_GROQ_API_KEY (get from https://console.groq.com)
+# - DATABASE_URL (your Neon PostgreSQL connection string)
+# - JWT_SECRET (any secure random string)
 
-# Add your Groq API key to .env
-# VITE_GROQ_API_KEY=your_key_here
+# Setup Database
+npm run db:generate    # Generate Prisma client
+npm run db:push        # Create database tables
 
-# Start development server
-npm run dev
+# Start Everything
+npm run dev:all        # Starts frontend + backend together
 ```
 
-**Get Free Groq API Key:** https://console.groq.com
+**URLs:**
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:3001
+- Health Check: http://localhost:3001/health
+
+### Quick Start Scripts (Windows)
+
+**Option 1: Run Backend Only**
+```bash
+quick-start.bat
+```
+
+**Option 2: Run Frontend + Backend**
+```bash
+start-all.bat
+```
+
+### Alternative: Run Separately
+
+**Terminal 1 (Backend):**
+```bash
+npm run dev:backend    # Starts on http://localhost:3001
+```
+
+**Terminal 2 (Frontend):**
+```bash
+npm run dev            # Starts on http://localhost:5173
+```
 
 ### First Run
 
@@ -137,16 +170,20 @@ npm run dev
 3. Choose Text Chat or Voice Therapist mode
 4. Start your conversation!
 
-**[→ Detailed Setup Guide](./SETUP_GUIDE.md)**
+**[→ Complete Setup Guide](./SETUP_AND_RUN.md)** | **[→ API Documentation](./API_DOCUMENTATION.md)** | **[→ Testing Guide](./TESTING_GUIDE.md)**
 
 ---
 
-## Documentation
+## 📚 Documentation
 
 ### For Developers
-- **[Enhancement Details](./YOURVOICE_ENHANCEMENTS.md)** - New features and technical implementation
-- **[Setup & Testing Guide](./SETUP_GUIDE.md)** - Installation, testing, and troubleshooting
-- **[Deployment Checklist](./DEPLOYMENT_CHECKLIST.md)** - Production deployment guide
+- **[🚀 Setup & Run Guide](./SETUP_AND_RUN.md)** - Complete installation and testing
+- **[📡 API Documentation](./API_DOCUMENTATION.md)** - Complete REST API reference
+- **[🧪 Testing Guide](./TESTING_GUIDE.md)** - Testing instructions and examples
+- **[🏗️ Backend README](./README_BACKEND.md)** - Backend architecture details
+- **[💾 Database Setup](./README_DATABASE.md)** - PostgreSQL and Prisma setup
+- **[✨ Enhancement Details](./YOURVOICE_ENHANCEMENTS.md)** - New features and implementation
+- **[🚢 Deployment Checklist](./DEPLOYMENT_CHECKLIST.md)** - Production deployment
 
 ### For Users
 - **[User Guide](#usage)** - How to use the platform
@@ -173,9 +210,15 @@ npm run dev
 - **Web Speech API** - Voice recognition
 - **Speech Synthesis API** - Text-to-speech
 
-### Storage
-- **LocalStorage** - Anonymous user data
-- **Client-side only** - No backend server required
+### Backend & Storage
+- **Express.js** - RESTful API server
+- **PostgreSQL (Neon)** - Cloud database
+- **Prisma ORM** - Type-safe database operations
+- **JWT** - Professional authentication
+- **Zod** - Input validation
+
+### Local Development (Optional)
+- **LocalStorage** - Client-side data persistence
 
 ---
 
@@ -183,7 +226,7 @@ npm run dev
 
 ```
 yourvoice-ai/
-├── src/
+├── src/                              ← Frontend
 │   ├── components/
 │   │   ├── TherapistAvatar.tsx      ← NEW: Animated avatar
 │   │   ├── AvatarChatScreen.tsx     ← NEW: Voice chat interface
@@ -205,13 +248,35 @@ yourvoice-ai/
 │   │   └── index.ts                 ← TypeScript types
 │   ├── App.tsx                       ← Main app component
 │   └── main.tsx                      ← Entry point
+├── server/                           ← NEW: Backend API
+│   ├── index.ts                     ← Server entry point
+│   ├── lib/
+│   │   └── prisma.ts                ← Database client
+│   ├── middleware/
+│   │   └── errorHandler.ts          ← Error handling
+│   ├── routes/                      ← API endpoints
+│   │   ├── user.routes.ts           ← User API
+│   │   ├── conversation.routes.ts   ← Conversation API
+│   │   ├── report.routes.ts         ← Report API
+│   │   ├── professional.routes.ts   ← Professional API
+│   │   └── analytics.routes.ts      ← Analytics API
+│   └── test-endpoints.http          ← API tests
+├── prisma/                           ← Database
+│   └── schema.prisma                ← Database schema
 ├── public/                           ← Static assets
 ├── docs/
+│   ├── API_DOCUMENTATION.md         ← NEW: API reference
+│   ├── TESTING_GUIDE.md             ← NEW: Testing guide
+│   ├── SETUP_AND_RUN.md             ← NEW: Setup guide
+│   ├── README_BACKEND.md            ← NEW: Backend docs
 │   ├── YOURVOICE_ENHANCEMENTS.md    ← Feature documentation
-│   ├── SETUP_GUIDE.md               ← Setup instructions
 │   └── DEPLOYMENT_CHECKLIST.md      ← Deployment guide
+├── quick-start.bat                   ← NEW: Quick start script
+├── start-all.bat                     ← NEW: Start everything
+├── .env                              ← Environment variables
 ├── .env.example                      ← Environment template
 ├── package.json                      ← Dependencies
+├── tsconfig.server.json              ← NEW: Backend TS config
 ├── vite.config.ts                    ← Build config
 └── README.md                         ← This file
 ```

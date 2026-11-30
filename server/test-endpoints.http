@@ -1,0 +1,423 @@
+### YourVoice API Test Endpoints
+### Use with REST Client extension in VS Code
+
+@baseUrl = http://localhost:3001/api
+@userId = USER_ID_HERE
+@conversationId = CONVERSATION_ID_HERE
+@reportId = REPORT_ID_HERE
+@professionalId = PROFESSIONAL_ID_HERE
+@token = TOKEN_HERE
+
+### Health Check
+GET http://localhost:3001/health
+
+###
+### ========================================
+### USER ENDPOINTS
+### ========================================
+
+### Create Anonymous User
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-TEST001"
+}
+
+### Get or Create User
+POST {{baseUrl}}/users/get-or-create
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-TEST001"
+}
+
+### Get User by Hash
+GET {{baseUrl}}/users/YV-TEST001
+
+### Update User Last Active
+PATCH {{baseUrl}}/users/{{userId}}/active
+
+###
+### ========================================
+### CONVERSATION ENDPOINTS
+### ========================================
+
+### Create Conversation
+POST {{baseUrl}}/conversations
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "mode": "TEXT",
+  "language": "EN"
+}
+
+### Get Conversation
+GET {{baseUrl}}/conversations/{{conversationId}}
+
+### Get User's Conversations
+GET {{baseUrl}}/conversations/user/{{userId}}?limit=10&offset=0
+
+### Add Message to Conversation
+POST {{baseUrl}}/conversations/{{conversationId}}/messages
+Content-Type: application/json
+
+{
+  "role": "USER",
+  "content": "I'm feeling very anxious today and need someone to talk to",
+  "emotion": "anxious",
+  "language": "EN"
+}
+
+### Add AI Response
+POST {{baseUrl}}/conversations/{{conversationId}}/messages
+Content-Type: application/json
+
+{
+  "role": "AI",
+  "content": "I understand that you're feeling anxious. I'm here to listen. Can you tell me more about what's making you feel this way?",
+  "language": "EN"
+}
+
+### Get Conversation Messages
+GET {{baseUrl}}/conversations/{{conversationId}}/messages
+
+### End Conversation
+PATCH {{baseUrl}}/conversations/{{conversationId}}/end
+Content-Type: application/json
+
+{
+  "summary": "User discussed anxiety symptoms and received coping strategies"
+}
+
+### Delete Conversation
+DELETE {{baseUrl}}/conversations/{{conversationId}}
+
+###
+### ========================================
+### REPORT ENDPOINTS
+### ========================================
+
+### Create Report (Anonymous)
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{
+  "caseType": "MENTAL_HEALTH",
+  "riskLevel": "MEDIUM",
+  "description": "I have been experiencing severe depression for the past few months. I feel hopeless and need professional help.",
+  "isAnonymous": true,
+  "province": "Kigali",
+  "district": "Gasabo"
+}
+
+### Create Report (With Contact Info)
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "caseType": "CRISIS",
+  "riskLevel": "HIGH",
+  "description": "Experiencing suicidal thoughts and need immediate help",
+  "isAnonymous": false,
+  "contactName": "Jane Doe",
+  "contactPhone": "+250788123456",
+  "contactEmail": "jane@example.com",
+  "province": "Kigali",
+  "district": "Nyarugenge"
+}
+
+### Create GBV Report
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{
+  "caseType": "GBV",
+  "riskLevel": "URGENT",
+  "description": "Domestic violence situation requiring immediate intervention",
+  "isAnonymous": true,
+  "province": "Southern Province",
+  "district": "Huye"
+}
+
+### Get Report by ID
+GET {{baseUrl}}/reports/{{reportId}}
+
+### Get Report by Report Code
+GET {{baseUrl}}/reports/code/RPT-ABCD1234
+
+### Get All Reports
+GET {{baseUrl}}/reports?limit=20&offset=0
+
+### Get Pending Reports
+GET {{baseUrl}}/reports?status=PENDING&limit=20
+
+### Get High Risk Reports
+GET {{baseUrl}}/reports?riskLevel=HIGH&riskLevel=URGENT
+
+### Get Reports by Case Type
+GET {{baseUrl}}/reports?caseType=MENTAL_HEALTH
+
+### Update Report Status
+PATCH {{baseUrl}}/reports/{{reportId}}
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS",
+  "assignedTo": "{{professionalId}}",
+  "professionalNotes": "Initial assessment completed. Patient shows signs of moderate depression."
+}
+
+### Add Response Message
+PATCH {{baseUrl}}/reports/{{reportId}}
+Content-Type: application/json
+
+{
+  "responseMessage": "Thank you for reaching out. We have received your case and a counselor will contact you within 24 hours."
+}
+
+### Resolve Report
+PATCH {{baseUrl}}/reports/{{reportId}}
+Content-Type: application/json
+
+{
+  "status": "RESOLVED",
+  "professionalNotes": "Patient completed 6 counseling sessions. Showing significant improvement. Follow-up scheduled in 2 months."
+}
+
+### Create Referral
+POST {{baseUrl}}/reports/{{reportId}}/referrals
+Content-Type: application/json
+
+{
+  "ngoId": "mhr-001",
+  "ngoName": "Mental Health Rwanda",
+  "notes": "Patient requires ongoing counseling support"
+}
+
+### Update Referral Status
+PATCH {{baseUrl}}/reports/referrals/REFERRAL_ID_HERE
+Content-Type: application/json
+
+{
+  "status": "CONTACTED",
+  "notes": "NGO contacted, appointment scheduled for next week"
+}
+
+### Get Report Statistics
+GET {{baseUrl}}/reports/stats/overview
+
+### Delete Report
+DELETE {{baseUrl}}/reports/{{reportId}}
+
+###
+### ========================================
+### PROFESSIONAL ENDPOINTS
+### ========================================
+
+### Register Professional
+POST {{baseUrl}}/professionals/register
+Content-Type: application/json
+
+{
+  "email": "counselor@mentalhealth.rw",
+  "password": "SecurePassword123!",
+  "name": "Dr. Jane Smith",
+  "role": "COUNSELOR",
+  "organization": "Mental Health Rwanda",
+  "phone": "+250788123456"
+}
+
+### Register Social Worker
+POST {{baseUrl}}/professionals/register
+Content-Type: application/json
+
+{
+  "email": "worker@socialcare.rw",
+  "password": "SecurePassword123!",
+  "name": "John Mukasa",
+  "role": "SOCIAL_WORKER",
+  "organization": "Rwanda Social Care",
+  "phone": "+250788654321"
+}
+
+### Login Professional
+POST {{baseUrl}}/professionals/login
+Content-Type: application/json
+
+{
+  "email": "counselor@mentalhealth.rw",
+  "password": "SecurePassword123!"
+}
+
+### Get Professional by ID
+GET {{baseUrl}}/professionals/{{professionalId}}
+
+### Get All Professionals
+GET {{baseUrl}}/professionals
+
+### Get Professionals by Role
+GET {{baseUrl}}/professionals?role=COUNSELOR
+
+### Get Active Professionals
+GET {{baseUrl}}/professionals?isActive=true
+
+### Update Professional
+PATCH {{baseUrl}}/professionals/{{professionalId}}
+Content-Type: application/json
+
+{
+  "name": "Dr. Jane Smith-Updated",
+  "phone": "+250788999999",
+  "organization": "Updated Organization"
+}
+
+### Deactivate Professional
+PATCH {{baseUrl}}/professionals/{{professionalId}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### Change Password
+POST {{baseUrl}}/professionals/{{professionalId}}/change-password
+Content-Type: application/json
+
+{
+  "currentPassword": "SecurePassword123!",
+  "newPassword": "NewSecurePassword456!"
+}
+
+### Delete Professional
+DELETE {{baseUrl}}/professionals/{{professionalId}}
+
+###
+### ========================================
+### ANALYTICS ENDPOINTS
+### ========================================
+
+### Create Session Log
+POST {{baseUrl}}/analytics/sessions
+Content-Type: application/json
+
+{
+  "userId": "{{userId}}",
+  "sessionType": "CHAT",
+  "mode": "TEXT",
+  "language": "EN",
+  "crisisDetected": false,
+  "emotionTags": ["anxious", "worried", "stressed"]
+}
+
+### Create Crisis Session Log
+POST {{baseUrl}}/analytics/sessions
+Content-Type: application/json
+
+{
+  "sessionType": "CHAT",
+  "mode": "TEXT",
+  "language": "EN",
+  "crisisDetected": true,
+  "emotionTags": ["suicidal", "hopeless", "desperate"]
+}
+
+### End Session Log
+PATCH {{baseUrl}}/analytics/sessions/SESSION_ID_HERE/end
+Content-Type: application/json
+
+{
+  "duration": 1800
+}
+
+### Get All Sessions
+GET {{baseUrl}}/analytics/sessions?limit=50
+
+### Get Crisis Sessions
+GET {{baseUrl}}/analytics/sessions?crisisDetected=true
+
+### Get Sessions by Type
+GET {{baseUrl}}/analytics/sessions?sessionType=CHAT
+
+### Get Sessions by Date Range
+GET {{baseUrl}}/analytics/sessions?startDate=2024-01-01&endDate=2024-01-31
+
+### Get Dashboard Statistics
+GET {{baseUrl}}/analytics/dashboard/stats
+
+### Get Dashboard Stats with Date Range
+GET {{baseUrl}}/analytics/dashboard/stats?startDate=2024-01-01&endDate=2024-01-31
+
+### Get Emotion Trends
+GET {{baseUrl}}/analytics/emotions/trends?limit=10
+
+### Get Emotion Trends with Date Range
+GET {{baseUrl}}/analytics/emotions/trends?startDate=2024-01-01&endDate=2024-01-31&limit=15
+
+### Get Language Usage
+GET {{baseUrl}}/analytics/languages/usage
+
+### Get Crisis Timeline (Last 7 Days)
+GET {{baseUrl}}/analytics/crisis/timeline?days=7
+
+### Get Crisis Timeline (Last 30 Days)
+GET {{baseUrl}}/analytics/crisis/timeline?days=30
+
+###
+### ========================================
+### ERROR TESTING
+### ========================================
+
+### Test Validation Error (Missing Fields)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "invalidField": "test"
+}
+
+### Test Not Found Error
+GET {{baseUrl}}/reports/invalid-id-123
+
+### Test Duplicate User
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-TEST001"
+}
+
+### Test Invalid Email
+POST {{baseUrl}}/professionals/register
+Content-Type: application/json
+
+{
+  "email": "invalid-email",
+  "password": "SecurePassword123!",
+  "name": "Test User",
+  "role": "COUNSELOR",
+  "organization": "Test Org"
+}
+
+### Test Short Password
+POST {{baseUrl}}/professionals/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "123",
+  "name": "Test User",
+  "role": "COUNSELOR",
+  "organization": "Test Org"
+}
+
+### Test Invalid Login
+POST {{baseUrl}}/professionals/login
+Content-Type: application/json
+
+{
+  "email": "wrong@example.com",
+  "password": "WrongPassword123!"
+}

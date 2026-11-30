@@ -1,0 +1,248 @@
+// Prisma Schema for YourVoice AI
+// PostgreSQL (Neon) Database
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// USER & AUTHENTICATION
+// ============================================
+
+model User {
+  id            String   @id @default(cuid())
+  anonymousHash String   @unique // The YV-XXXXX hash
+  createdAt     DateTime @default(now())
+  lastActive    DateTime @updatedAt
+  
+  // Relationships
+  conversations Conversation[]
+  reports       Report[]
+  
+  @@map("users")
+}
+
+// ============================================
+// CONVERSATIONS & MESSAGES
+// ============================================
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  startedAt DateTime @default(now())
+  endedAt   DateTime?
+  mode      ConversationMode @default(TEXT) // TEXT or VOICE
+  language  Language @default(EN)
+  
+  // Conversation metadata
+  messageCount Int @default(0)
+  summary      String?
+  
+  // Relationships
+  messages  Message[]
+  
+  @@index([userId])
+  @@index([startedAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  
+  role      MessageRole
+  content   String   @db.Text
+  emotion   String? // Detected emotion tag
+  timestamp DateTime @default(now())
+  language  Language @default(EN)
+  
+  @@index([conversationId])
+  @@index([timestamp])
+  @@map("messages")
+}
+
+// ============================================
+// CRISIS DETECTION & REPORTS
+// ============================================
+
+model Report {
+  id          String   @id @default(cuid())
+  reportId    String   @unique // The RPT-XXXXX ID for NGO sharing
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  // Report details
+  caseType    CaseType
+  riskLevel   RiskLevel
+  description String   @db.Text
+  isAnonymous Boolean  @default(true)
+  
+  // Contact information (optional)
+  contactName  String?
+  contactPhone String?
+  contactEmail String?
+  
+  // Location
+  province String?
+  district String?
+  
+  // Status tracking
+  status      ReportStatus @default(PENDING)
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Professional handling
+  assignedTo  String? // Professional ID
+  assignedAt  DateTime?
+  resolvedAt  DateTime?
+  
+  // Professional notes
+  professionalNotes String? @db.Text
+  responseMessage   String? @db.Text
+  
+  // NGO referrals
+  referrals Referral[]
+  
+  @@index([userId])
+  @@index([status])
+  @@index([riskLevel])
+  @@index([submittedAt])
+  @@map("reports")
+}
+
+model Referral {
+  id        String   @id @default(cuid())
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  
+  ngoId     String // Reference to NGO (from ngos.ts data)
+  ngoName   String
+  status    ReferralStatus @default(PENDING)
+  
+  referredAt DateTime @default(now())
+  respondedAt DateTime?
+  
+  notes     String? @db.Text
+  
+  @@index([reportId])
+  @@index([status])
+  @@map("referrals")
+}
+
+// ============================================
+// PROFESSIONALS & NGO STAFF
+// ============================================
+
+model Professional {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   // Hashed password
+  
+  name         String
+  role         ProfessionalRole
+  organization String
+  phone        String?
+  
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  lastLogin    DateTime?
+  
+  @@map("professionals")
+}
+
+// ============================================
+// ANALYTICS & TRACKING
+// ============================================
+
+model SessionLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  
+  sessionType SessionType
+  mode        ConversationMode?
+  language    Language
+  duration    Int? // Duration in seconds
+  
+  // Crisis detection
+  crisisDetected Boolean @default(false)
+  emotionTags    String[] // Array of detected emotions
+  
+  startedAt DateTime @default(now())
+  endedAt   DateTime?
+  
+  @@index([startedAt])
+  @@index([crisisDetected])
+  @@map("session_logs")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum ConversationMode {
+  TEXT
+  VOICE
+}
+
+enum Language {
+  EN
+  RW
+}
+
+enum MessageRole {
+  USER
+  AI
+}
+
+enum CaseType {
+  ABUSE
+  CRISIS
+  MENTAL_HEALTH
+  GBV
+  OTHER
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ReportStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum ReferralStatus {
+  PENDING
+  CONTACTED
+  ACCEPTED
+  COMPLETED
+  DECLINED
+}
+
+enum ProfessionalRole {
+  COUNSELOR
+  SOCIAL_WORKER
+  PSYCHOLOGIST
+  ADMIN
+  NGO_STAFF
+}
+
+enum SessionType {
+  CHAT
+  VOICE
+  REPORT_SUBMISSION
+  DASHBOARD_ACCESS
+}
