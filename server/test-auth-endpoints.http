@@ -1,0 +1,320 @@
+### YourVoice Anonymous Authentication API Tests
+### Use with REST Client extension in VS Code
+
+@baseUrl = http://localhost:3001/api
+@testHash = YV-TEST123
+
+###
+### ========================================
+### ANONYMOUS AUTHENTICATION
+### ========================================
+
+### 1. Verify if hash exists (before login)
+POST {{baseUrl}}/auth/anonymous/verify
+Content-Type: application/json
+
+{
+  "anonymousHash": "{{testHash}}"
+}
+
+### 2. Login with anonymous hash (creates if not exists)
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": "{{testHash}}"
+}
+
+### 3. Login with new hash (will create new user)
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-NEWUSER456"
+}
+
+###
+### ========================================
+### GET USER HISTORY
+### ========================================
+
+### 4. Get complete user history
+GET {{baseUrl}}/auth/anonymous/{{testHash}}/history
+
+### 5. Get only conversations
+GET {{baseUrl}}/auth/anonymous/{{testHash}}/conversations?limit=10&offset=0
+
+### 6. Get only reports
+GET {{baseUrl}}/auth/anonymous/{{testHash}}/reports
+
+###
+### ========================================
+### CREATE DATA FOR USER
+### ========================================
+
+### 7. Create a conversation for user
+# First, login to get user ID
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": "{{testHash}}"
+}
+
+### 8. Add conversation (replace USER_ID)
+POST {{baseUrl}}/conversations
+Content-Type: application/json
+
+{
+  "userId": "USER_ID_FROM_STEP_7",
+  "mode": "TEXT",
+  "language": "EN"
+}
+
+### 9. Add messages to conversation (replace CONVERSATION_ID)
+POST {{baseUrl}}/conversations/CONVERSATION_ID_FROM_STEP_8/messages
+Content-Type: application/json
+
+{
+  "role": "USER",
+  "content": "I'm feeling anxious and need help",
+  "emotion": "anxious",
+  "language": "EN"
+}
+
+### 10. Add AI response
+POST {{baseUrl}}/conversations/CONVERSATION_ID_FROM_STEP_8/messages
+Content-Type: application/json
+
+{
+  "role": "AI",
+  "content": "I understand you're feeling anxious. Would you like to talk about what's making you feel this way?",
+  "language": "EN"
+}
+
+### 11. Create report for user (replace USER_ID)
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{
+  "userId": "USER_ID_FROM_STEP_7",
+  "caseType": "MENTAL_HEALTH",
+  "riskLevel": "MEDIUM",
+  "description": "Experiencing anxiety and panic attacks",
+  "isAnonymous": true,
+  "province": "Kigali",
+  "district": "Gasabo"
+}
+
+###
+### ========================================
+### VERIFY HISTORY AFTER CREATING DATA
+### ========================================
+
+### 12. Login again to see updated history
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": "{{testHash}}"
+}
+
+### 13. Get updated history
+GET {{baseUrl}}/auth/anonymous/{{testHash}}/history
+
+###
+### ========================================
+### DATA MANAGEMENT
+### ========================================
+
+### 14. Delete all user data (GDPR)
+DELETE {{baseUrl}}/auth/anonymous/{{testHash}}/data
+
+### 15. Verify deletion (should return 404)
+GET {{baseUrl}}/auth/anonymous/{{testHash}}/history
+
+###
+### ========================================
+### ERROR TESTING
+### ========================================
+
+### 16. Try invalid hash (too short)
+POST {{baseUrl}}/auth/anonymous/verify
+Content-Type: application/json
+
+{
+  "anonymousHash": "ABC"
+}
+
+### 17. Try empty hash
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": ""
+}
+
+### 18. Try missing hash field
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "invalidField": "test"
+}
+
+### 19. Get history for non-existent user
+GET {{baseUrl}}/auth/anonymous/NONEXISTENT999/history
+
+###
+### ========================================
+### COMPLETE USER FLOW TEST
+### ========================================
+
+### STEP 1: Create new user
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-FLOW-TEST"
+}
+
+### STEP 2: Get user ID from response, then create conversation
+# Use user ID from step 1
+POST {{baseUrl}}/conversations
+Content-Type: application/json
+
+{
+  "userId": "REPLACE_WITH_USER_ID",
+  "mode": "TEXT",
+  "language": "EN"
+}
+
+### STEP 3: Add multiple messages
+# Use conversation ID from step 2
+POST {{baseUrl}}/conversations/REPLACE_WITH_CONV_ID/messages
+Content-Type: application/json
+
+{
+  "role": "USER",
+  "content": "Hello, I need help with stress",
+  "emotion": "stressed"
+}
+
+###
+POST {{baseUrl}}/conversations/REPLACE_WITH_CONV_ID/messages
+Content-Type: application/json
+
+{
+  "role": "AI",
+  "content": "I'm here to help. Tell me more about your stress."
+}
+
+###
+POST {{baseUrl}}/conversations/REPLACE_WITH_CONV_ID/messages
+Content-Type: application/json
+
+{
+  "role": "USER",
+  "content": "Work is overwhelming and I can't sleep",
+  "emotion": "anxious"
+}
+
+### STEP 4: Create a report
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{
+  "userId": "REPLACE_WITH_USER_ID",
+  "caseType": "MENTAL_HEALTH",
+  "riskLevel": "MEDIUM",
+  "description": "Work-related stress causing sleep issues",
+  "isAnonymous": true
+}
+
+### STEP 5: Login again to see all data
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-FLOW-TEST"
+}
+
+### STEP 6: Get complete history
+GET {{baseUrl}}/auth/anonymous/YV-FLOW-TEST/history
+
+### STEP 7: Cleanup - Delete all data
+DELETE {{baseUrl}}/auth/anonymous/YV-FLOW-TEST/data
+
+###
+### ========================================
+### MULTIPLE USERS TEST
+### ========================================
+
+### Create User 1
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-USER-001"
+}
+
+### Create User 2
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-USER-002"
+}
+
+### Create User 3
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-USER-003"
+}
+
+### Verify all exist
+POST {{baseUrl}}/auth/anonymous/verify
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-USER-001"
+}
+
+###
+POST {{baseUrl}}/auth/anonymous/verify
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-USER-002"
+}
+
+###
+POST {{baseUrl}}/auth/anonymous/verify
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-USER-003"
+}
+
+###
+### ========================================
+### PERFORMANCE TEST
+### ========================================
+
+### Create user with long hash
+POST {{baseUrl}}/auth/anonymous/login
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-VERY-LONG-HASH-FOR-TESTING-PERFORMANCE-12345"
+}
+
+### Quick verify
+POST {{baseUrl}}/auth/anonymous/verify
+Content-Type: application/json
+
+{
+  "anonymousHash": "YV-VERY-LONG-HASH-FOR-TESTING-PERFORMANCE-12345"
+}

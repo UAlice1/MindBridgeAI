@@ -246,7 +246,7 @@ async function main() {
         language: 'EN',
         duration: 1800,
         crisisDetected: false,
-        emotionTags: ['anxious', 'stressed', 'worried'],
+        emotionTags: JSON.stringify(['anxious', 'stressed', 'worried']),
         startedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
         endedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000 + 1800000)
       },
@@ -257,7 +257,7 @@ async function main() {
         language: 'RW',
         duration: 2400,
         crisisDetected: true,
-        emotionTags: ['depressed', 'hopeless', 'suicidal'],
+        emotionTags: JSON.stringify(['depressed', 'hopeless', 'suicidal']),
         startedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
         endedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000 + 2400000)
       },
@@ -268,7 +268,7 @@ async function main() {
         language: 'EN',
         duration: 600,
         crisisDetected: false,
-        emotionTags: ['concerned', 'worried'],
+        emotionTags: JSON.stringify(['concerned', 'worried']),
         startedAt: new Date(Date.now() - 3 * 60 * 60 * 1000),
         endedAt: new Date(Date.now() - 3 * 60 * 60 * 1000 + 600000)
       },
@@ -277,7 +277,7 @@ async function main() {
         language: 'EN',
         duration: 1200,
         crisisDetected: false,
-        emotionTags: [],
+        emotionTags: JSON.stringify([]),
         startedAt: new Date(Date.now() - 1 * 60 * 60 * 1000),
         endedAt: new Date(Date.now() - 1 * 60 * 60 * 1000 + 1200000)
       }

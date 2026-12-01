@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Box, HStack } from '@chakra-ui/react'
+import { Box, HStack, Button } from '@chakra-ui/react'
 import { AnimatePresence } from 'framer-motion'
 import Sidebar from './components/Sidebar'
 import HomeScreen from './components/HomeScreen'
@@ -8,13 +8,18 @@ import AvatarChatScreen from './components/AvatarChatScreen'
 import ProfessionalDashboard from './components/ProfessionalDashboard'
 import DashboardLogin from './components/DashboardLogin'
 import SubmissionReport from './components/SubmissionReport'
-import { getOrCreateAnonymousUser } from './service/anonymousAuth'
+// 🔗 Integrated components with backend saving
+import { IntegratedChatScreen } from './components/IntegratedChatScreen'
+import { IntegratedReportForm } from './components/IntegratedReportForm'
+import { IntegratedDashboard } from './components/IntegratedDashboard'
+import { AnonymousLogin } from './components/AnonymousLogin'
+import { UserHistory } from './components/UserHistory'
 
-type Screen = 'home' | 'chat' | 'avatar-chat' | 'dashboard' | 'submission-report'
+type Screen = 'login' | 'history' | 'home' | 'chat' | 'avatar-chat' | 'dashboard' | 'submission-report'
 type ChatMode = 'text' | 'avatar'
 
 export default function App() {
-  const [screen, setScreen]             = useState<Screen>('home')
+  const [screen, setScreen]             = useState<Screen>('login')
   const [language, setLanguage]         = useState<'en' | 'rw'>('en')
   const [sidebarOpen, setSidebarOpen]   = useState(false)
   const [sessionCount, setSessionCount] = useState(1)
@@ -22,13 +27,33 @@ export default function App() {
   const [showLogin, setShowLogin]       = useState(false)
   const [chatMode, setChatMode]         = useState<ChatMode>('text')
   const [anonymousHash, setAnonymousHash] = useState<string>('')
+  const [userId, setUserId] = useState<string>('')
+  const [userData, setUserData] = useState<any>(null)
 
-  // Initialize anonymous user on mount
+  // Check for existing session on mount
   useEffect(() => {
-    const user = getOrCreateAnonymousUser()
-    setAnonymousHash(user.hash)
-    console.log('Anonymous User Hash:', user.hash)
+    const savedHash = localStorage.getItem('anonymousHash')
+    if (savedHash) {
+      setAnonymousHash(savedHash)
+      // Could auto-login here if desired
+    }
   }, [])
+
+  const handleLoginSuccess = (data: any) => {
+    setUserData(data)
+    setUserId(data.user.id)
+    setAnonymousHash(data.user.anonymousHash)
+    localStorage.setItem('anonymousHash', data.user.anonymousHash)
+    setScreen('history')
+  }
+
+  const handleLogout = () => {
+    setUserData(null)
+    setUserId('')
+    setAnonymousHash('')
+    localStorage.removeItem('anonymousHash')
+    setScreen('login')
+  }
 
   const handleStartChat = (text: string, mode: ChatMode = 'text') => {
     setInitialMessage(text)
@@ -40,7 +65,7 @@ export default function App() {
   const handleNewChat = () => {
     setSessionCount((prev) => prev + 1)
     setInitialMessage(undefined)
-    setScreen('home')
+    setScreen('history')
     setSidebarOpen(false)
     setChatMode('text')
   }
@@ -51,8 +76,8 @@ export default function App() {
     setShowLogin(true)
   }
 
-  // Called after successful login
-  const handleLoginSuccess = () => {
+  // Called after professional dashboard login
+  const handleDashboardLoginSuccess = () => {
     setShowLogin(false)
     setScreen('dashboard')
   }
@@ -70,11 +95,16 @@ export default function App() {
     setScreen('home')
   }
 
+  // Not logged in - show login
+  if (!userData || screen === 'login') {
+    return <AnonymousLogin onLoginSuccess={handleLoginSuccess} />
+  }
+
   return (
     <HStack spacing={0} h="100vh" w="100vw" bg="#ffffff" overflow="hidden" align="stretch">
 
       {/* Sidebar — hidden on dashboard and submission report screens */}
-      {screen !== 'dashboard' && screen !== 'submission-report' && (
+      {screen !== 'dashboard' && screen !== 'submission-report' && screen !== 'history' && (
         <Sidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
@@ -89,7 +119,14 @@ export default function App() {
       {/* Main content */}
       <Box flex={1} h="100%" overflow="hidden">
         <AnimatePresence mode="wait">
-          {screen === 'home' ? (
+          {screen === 'history' ? (
+            <UserHistory
+              key="history"
+              anonymousHash={anonymousHash}
+              onLogout={handleLogout}
+              onStartChat={() => setScreen('home')}
+            />
+          ) : screen === 'home' ? (
             <HomeScreen
               key="home"
               language={language}
@@ -101,13 +138,22 @@ export default function App() {
               anonymousHash={anonymousHash}
             />
           ) : screen === 'chat' ? (
-            <ChatScreen
-              key={`chat-${sessionCount}`}
-              language={language}
-              initialMessage={initialMessage}
-              onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-              onNewChat={handleNewChat}
-            />
+            chatMode === 'text' ? (
+              <IntegratedChatScreen
+                key={`chat-${sessionCount}`}
+                userId={userId}
+                anonymousHash={anonymousHash}
+                onBack={handleNewChat}
+              />
+            ) : (
+              <ChatScreen
+                key={`chat-${sessionCount}`}
+                language={language}
+                initialMessage={initialMessage}
+                onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+                onNewChat={handleNewChat}
+              />
+            )
           ) : screen === 'avatar-chat' ? (
             <AvatarChatScreen
               key={`avatar-chat-${sessionCount}`}
@@ -117,26 +163,39 @@ export default function App() {
               onNewChat={handleNewChat}
             />
           ) : screen === 'submission-report' ? (
-            <SubmissionReport
+            <IntegratedReportForm
               key="submission-report"
-              language={language}
-              onBack={handleCloseSubmissionReport}
+              userId={userId}
+              onSuccess={(reportId) => {
+                console.log('Report submitted:', reportId);
+                handleCloseSubmissionReport();
+              }}
+              onCancel={handleCloseSubmissionReport}
             />
           ) : (
-            <ProfessionalDashboard
-              key="dashboard"
-              language={language}
-              onBack={handleCloseDashboard}
-            />
+            <Box>
+              <Button 
+                onClick={handleCloseDashboard} 
+                position="absolute" 
+                top={4} 
+                left={4}
+                variant="outline"
+              >
+                ← Back
+              </Button>
+              <IntegratedDashboard
+                key="dashboard"
+              />
+            </Box>
           )}
         </AnimatePresence>
       </Box>
 
-      {/* Login gate — shown before dashboard is revealed */}
+      {/* Login gate — shown before professional dashboard is revealed */}
       <DashboardLogin
         isOpen={showLogin}
         onClose={() => setShowLogin(false)}
-        onSuccess={handleLoginSuccess}
+        onSuccess={handleDashboardLoginSuccess}
         language={language}
       />
 

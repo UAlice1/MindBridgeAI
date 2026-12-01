@@ -6,8 +6,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
 // ============================================
@@ -59,7 +59,7 @@ model Message {
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   
   role      MessageRole
-  content   String   @db.Text
+  content   String
   emotion   String? // Detected emotion tag
   timestamp DateTime @default(now())
   language  Language @default(EN)
@@ -82,7 +82,7 @@ model Report {
   // Report details
   caseType    CaseType
   riskLevel   RiskLevel
-  description String   @db.Text
+  description String
   isAnonymous Boolean  @default(true)
   
   // Contact information (optional)
@@ -105,8 +105,8 @@ model Report {
   resolvedAt  DateTime?
   
   // Professional notes
-  professionalNotes String? @db.Text
-  responseMessage   String? @db.Text
+  professionalNotes String?
+  responseMessage   String?
   
   // NGO referrals
   referrals Referral[]
@@ -130,7 +130,7 @@ model Referral {
   referredAt DateTime @default(now())
   respondedAt DateTime?
   
-  notes     String? @db.Text
+  notes     String?
   
   @@index([reportId])
   @@index([status])
@@ -173,7 +173,7 @@ model SessionLog {
   
   // Crisis detection
   crisisDetected Boolean @default(false)
-  emotionTags    String[] // Array of detected emotions
+  emotionTags    String? // JSON string of detected emotions
   
   startedAt DateTime @default(now())
   endedAt   DateTime?

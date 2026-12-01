@@ -39,13 +39,13 @@ professionalRoutes.post('/register', asyncHandler(async (req, res) => {
   }
 
   // Hash password
-  const passwordHash = await bcrypt.hash(data.password, 10);
+  const hashedPassword = await bcrypt.hash(data.password, 10);
 
   // Create professional
   const professional = await prisma.professional.create({
     data: {
       email: data.email,
-      passwordHash,
+      passwordHash: hashedPassword,
       name: data.name,
       role: data.role as ProfessionalRole,
       organization: data.organization,
@@ -187,11 +187,11 @@ professionalRoutes.post('/:id/change-password', asyncHandler(async (req, res) =>
   }
 
   // Hash new password
-  const passwordHash = await bcrypt.hash(newPassword, 10);
+  const newHashedPassword = await bcrypt.hash(newPassword, 10);
 
   await prisma.professional.update({
     where: { id: req.params.id },
-    data: { passwordHash }
+    data: { passwordHash: newHashedPassword }
   });
 
   res.json({ message: 'Password changed successfully' });

@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { authRoutes } from './routes/auth.routes';
 import { userRoutes } from './routes/user.routes';
 import { conversationRoutes } from './routes/conversation.routes';
 import { reportRoutes } from './routes/report.routes';
@@ -32,6 +33,7 @@ app.get('/health', (req, res) => {
 });
 
 // API Routes
+app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/conversations', conversationRoutes);
 app.use('/api/reports', reportRoutes);
