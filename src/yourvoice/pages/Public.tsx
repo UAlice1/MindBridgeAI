@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { FiCheck, FiCopy, FiFileText, FiMessageCircle, FiMic, FiUsers } from 'react-icons/fi'
 import { useApp } from '../lib/context'
 import { newAlias, newRecoveryCode } from '../lib/identity'
-import { Listener } from '../components/Listener'
+import Listener from '../components/Listener'
 
 export function Landing() {
   const { t } = useApp()

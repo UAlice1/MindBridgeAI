@@ -12,15 +12,24 @@ export { reportApi } from './report.api';
 export { professionalApi } from './professional.api';
 export { analyticsApi } from './analytics.api';
 
-// Re-export types explicitly to avoid conflicts
+// Re-export types from auth.api
 export type {
-  LoginRequest,
-  RegisterRequest,
-  LoginResponse,
-  User,
+  AnonymousUser,
   Conversation,
   Message,
   Report,
   Referral,
-  CreateReportRequest,
+  LoginResponse,
 } from './auth.api';
+
+// Re-export types from professional.api
+export type {
+  LoginRequest,
+  RegisterRequest,
+  User,
+} from './professional.api';
+
+// Re-export types from report.api
+export type {
+  CreateReportRequest,
+} from './report.api';
