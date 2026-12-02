@@ -49,6 +49,7 @@ export interface CreateReportRequest {
   riskLevel: RiskLevel;
   description: string;
   isAnonymous?: boolean;
+  conversationId?: string;
   contactName?: string;
   contactPhone?: string;
   contactEmail?: string;
