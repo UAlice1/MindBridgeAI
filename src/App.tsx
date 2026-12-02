@@ -31,12 +31,27 @@ export default function App() {
   const [userId, setUserId] = useState<string>('')
   const [userData, setUserData] = useState<any>(null)
 
-  // Check for existing session on mount
+  // Check for existing session on mount and auto-login
   useEffect(() => {
     const savedHash = localStorage.getItem('anonymousHash')
-    if (savedHash) {
-      setAnonymousHash(savedHash)
-      // Could auto-login here if desired
+    if (savedHash && !userData) {
+      // Auto-login with saved hash
+      console.log('🔐 Auto-logging in with saved hash:', savedHash)
+      
+      // Call the login API
+      import('./service/api/auth.api').then(({ authApi }) => {
+        authApi.login(savedHash)
+          .then((data) => {
+            console.log('✅ Auto-login successful')
+            handleLoginSuccess(data)
+          })
+          .catch((error) => {
+            console.warn('Auto-login failed, showing login screen:', error)
+            // Clear invalid hash
+            localStorage.removeItem('anonymousHash')
+            setScreen('login')
+          })
+      })
     }
   }, [])
 

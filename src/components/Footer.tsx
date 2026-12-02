@@ -3,26 +3,28 @@ import { FaTwitter, FaFacebook, FaInstagram } from 'react-icons/fa'
 
 export default function Footer() {
   return (
-    <Box as="footer" bg="#2d2d2d" color="white" py={12}>
+    <Box as="footer" bg="#1a1a1a" color="white" py={16}>
       <Container maxW="container.xl">
         <Grid
           templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }}
-          gap={8}
-          mb={8}
+          gap={12}
+          mb={12}
         >
           {/* Company Info */}
           <GridItem>
-            <Text fontSize="xl" fontWeight="bold" mb={4}>
+            <Text fontSize="2xl" fontWeight="bold" mb={6} color="white">
               YourVoice
             </Text>
-            <Text fontSize="sm" color="gray.400" mb={4} lineHeight="tall">
-              A safe space for mental health support in Rwanda. This is a UI prototype, not a live care service.
+            <Text fontSize="sm" color="#8b8b8b" mb={6} lineHeight="1.8" maxW="280px">
+              A safe space for mental health support in Rwanda. Connecting you with professional help and resources when you need them most.
             </Text>
             <Link
               href="#"
-              color="orange.400"
+              color="#e8b44f"
               fontSize="sm"
-              _hover={{ color: 'orange.300' }}
+              fontWeight="medium"
+              _hover={{ color: '#d4a03e' }}
+              transition="color 0.2s"
             >
               read more →
             </Link>
@@ -30,20 +32,51 @@ export default function Footer() {
 
           {/* Categories */}
           <GridItem>
-            <Text fontSize="lg" fontWeight="semibold" mb={4} textTransform="uppercase">
+            <Text 
+              fontSize="xs" 
+              fontWeight="bold" 
+              mb={6} 
+              textTransform="uppercase" 
+              letterSpacing="1px"
+              color="white"
+            >
               CATEGORIES
             </Text>
             <VStack align="flex-start" spacing={3}>
-              <Link href="#" color="gray.400" _hover={{ color: 'white' }} fontSize="sm">
+              <Link 
+                href="#" 
+                color="#8b8b8b" 
+                _hover={{ color: 'white' }} 
+                fontSize="sm"
+                transition="color 0.2s"
+              >
                 Mental Health Support
               </Link>
-              <Link href="#" color="gray.400" _hover={{ color: 'white' }} fontSize="sm">
+              <Link 
+                href="#" 
+                color="#8b8b8b" 
+                _hover={{ color: 'white' }} 
+                fontSize="sm"
+                transition="color 0.2s"
+              >
                 Crisis Resources
               </Link>
-              <Link href="#" color="gray.400" _hover={{ color: 'white' }} fontSize="sm">
+              <Link 
+                href="#" 
+                color="#8b8b8b" 
+                _hover={{ color: 'white' }} 
+                fontSize="sm"
+                transition="color 0.2s"
+              >
                 Professional Help
               </Link>
-              <Link href="#" color="gray.400" _hover={{ color: 'white' }} fontSize="sm">
+              <Link 
+                href="#" 
+                color="#8b8b8b" 
+                _hover={{ color: 'white' }} 
+                fontSize="sm"
+                transition="color 0.2s"
+              >
                 Community Support
               </Link>
             </VStack>
@@ -51,142 +84,184 @@ export default function Footer() {
 
           {/* Tag Cloud */}
           <GridItem>
-            <Text fontSize="lg" fontWeight="semibold" mb={4} textTransform="uppercase">
+            <Text 
+              fontSize="xs" 
+              fontWeight="bold" 
+              mb={6} 
+              textTransform="uppercase" 
+              letterSpacing="1px"
+              color="white"
+            >
               TAG CLOUD
             </Text>
-            <HStack spacing={2} flexWrap="wrap">
+            <Box display="flex" flexWrap="wrap" gap={2}>
               <Box
-                as="span"
-                bg="gray.700"
-                px={3}
-                py={1}
-                borderRadius="md"
+                as="button"
+                bg="#2b2b2b"
+                color="#8b8b8b"
+                px={4}
+                py={2}
                 fontSize="xs"
                 fontWeight="medium"
+                textTransform="uppercase"
                 cursor="pointer"
-                _hover={{ bg: 'gray.600' }}
+                transition="all 0.2s"
+                _hover={{ bg: '#3b3b3b', color: 'white' }}
               >
                 SUPPORT
               </Box>
               <Box
-                as="span"
-                bg="gray.700"
-                px={3}
-                py={1}
-                borderRadius="md"
+                as="button"
+                bg="#2b2b2b"
+                color="#8b8b8b"
+                px={4}
+                py={2}
                 fontSize="xs"
                 fontWeight="medium"
+                textTransform="uppercase"
                 cursor="pointer"
-                _hover={{ bg: 'gray.600' }}
+                transition="all 0.2s"
+                _hover={{ bg: '#3b3b3b', color: 'white' }}
               >
                 THERAPY
               </Box>
               <Box
-                as="span"
-                bg="gray.700"
-                px={3}
-                py={1}
-                borderRadius="md"
+                as="button"
+                bg="#2b2b2b"
+                color="#8b8b8b"
+                px={4}
+                py={2}
                 fontSize="xs"
                 fontWeight="medium"
+                textTransform="uppercase"
                 cursor="pointer"
-                _hover={{ bg: 'gray.600' }}
+                transition="all 0.2s"
+                _hover={{ bg: '#3b3b3b', color: 'white' }}
               >
                 WELLNESS
               </Box>
               <Box
-                as="span"
-                bg="gray.700"
-                px={3}
-                py={1}
-                borderRadius="md"
+                as="button"
+                bg="#2b2b2b"
+                color="#8b8b8b"
+                px={4}
+                py={2}
                 fontSize="xs"
                 fontWeight="medium"
+                textTransform="uppercase"
                 cursor="pointer"
-                _hover={{ bg: 'gray.600' }}
+                transition="all 0.2s"
+                _hover={{ bg: '#3b3b3b', color: 'white' }}
               >
                 COUNSELING
               </Box>
               <Box
-                as="span"
-                bg="gray.700"
-                px={3}
-                py={1}
-                borderRadius="md"
+                as="button"
+                bg="#2b2b2b"
+                color="#8b8b8b"
+                px={4}
+                py={2}
                 fontSize="xs"
                 fontWeight="medium"
+                textTransform="uppercase"
                 cursor="pointer"
-                _hover={{ bg: 'gray.600' }}
+                transition="all 0.2s"
+                _hover={{ bg: '#3b3b3b', color: 'white' }}
               >
                 HELP
               </Box>
-            </HStack>
+            </Box>
           </GridItem>
 
           {/* Subscribe */}
           <GridItem>
-            <Text fontSize="lg" fontWeight="semibold" mb={4} textTransform="uppercase">
+            <Text 
+              fontSize="xs" 
+              fontWeight="bold" 
+              mb={6} 
+              textTransform="uppercase" 
+              letterSpacing="1px"
+              color="white"
+            >
               SUBSCRIBE
             </Text>
-            <HStack spacing={0} mb={6}>
+            <HStack spacing={0} mb={8}>
               <Input
                 placeholder="Enter email address"
-                bg="gray.700"
+                bg="#2b2b2b"
                 border="none"
                 borderRadius="0"
-                _placeholder={{ color: 'gray.500' }}
-                _focus={{ outline: 'none' }}
+                color="white"
+                px={4}
+                py={6}
+                fontSize="sm"
+                _placeholder={{ color: '#5b5b5b' }}
+                _focus={{ outline: 'none', bg: '#333' }}
               />
               <Button
-                bg="orange.400"
+                bg="#e8b44f"
                 color="white"
                 borderRadius="0"
-                px={6}
-                _hover={{ bg: 'orange.500' }}
+                px={8}
+                py={6}
+                fontSize="lg"
+                fontWeight="bold"
+                _hover={{ bg: '#d4a03e' }}
+                transition="background 0.2s"
               >
                 →
               </Button>
             </HStack>
 
-            <Text fontSize="lg" fontWeight="semibold" mb={4} textTransform="uppercase">
+            <Text 
+              fontSize="xs" 
+              fontWeight="bold" 
+              mb={4} 
+              textTransform="uppercase" 
+              letterSpacing="1px"
+              color="white"
+            >
               FOLLOW US
             </Text>
-            <HStack spacing={4}>
+            <HStack spacing={3}>
               <Link
-                href="#"
-                bg="gray.700"
-                p={2}
-                borderRadius="md"
+                href="https://twitter.com"
+                bg="#2b2b2b"
+                w="40px"
+                h="40px"
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
-                _hover={{ bg: 'gray.600' }}
+                transition="all 0.2s"
+                _hover={{ bg: '#3b3b3b' }}
               >
-                <FaTwitter size={18} />
+                <FaTwitter size={16} />
               </Link>
               <Link
-                href="#"
-                bg="gray.700"
-                p={2}
-                borderRadius="md"
+                href="https://facebook.com"
+                bg="#2b2b2b"
+                w="40px"
+                h="40px"
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
-                _hover={{ bg: 'gray.600' }}
+                transition="all 0.2s"
+                _hover={{ bg: '#3b3b3b' }}
               >
-                <FaFacebook size={18} />
+                <FaFacebook size={16} />
               </Link>
               <Link
-                href="#"
-                bg="gray.700"
-                p={2}
-                borderRadius="md"
+                href="https://instagram.com"
+                bg="#2b2b2b"
+                w="40px"
+                h="40px"
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
-                _hover={{ bg: 'gray.600' }}
+                transition="all 0.2s"
+                _hover={{ bg: '#3b3b3b' }}
               >
-                <FaInstagram size={18} />
+                <FaInstagram size={16} />
               </Link>
             </HStack>
           </GridItem>
@@ -195,25 +270,43 @@ export default function Footer() {
         {/* Bottom Bar */}
         <Box
           borderTop="1px solid"
-          borderColor="gray.700"
-          pt={6}
+          borderColor="#2b2b2b"
+          pt={8}
           display="flex"
           justifyContent="space-between"
           alignItems="center"
           flexWrap="wrap"
           gap={4}
         >
-          <Text fontSize="sm" color="gray.500">
-            Copyright ©2021 All rights reserved | Made with ♥ by YourVoice Team
+          <Text fontSize="sm" color="#5b5b5b">
+            Copyright ©2024 All rights reserved | This template is made with ♥ by YourVoice.rw
           </Text>
-          <HStack spacing={6}>
-            <Link href="#" fontSize="sm" color="gray.400" _hover={{ color: 'white' }}>
+          <HStack spacing={8}>
+            <Link 
+              href="#" 
+              fontSize="sm" 
+              color="#8b8b8b" 
+              _hover={{ color: 'white' }}
+              transition="color 0.2s"
+            >
               Terms
             </Link>
-            <Link href="#" fontSize="sm" color="gray.400" _hover={{ color: 'white' }}>
+            <Link 
+              href="#" 
+              fontSize="sm" 
+              color="#8b8b8b" 
+              _hover={{ color: 'white' }}
+              transition="color 0.2s"
+            >
               Privacy
             </Link>
-            <Link href="#" fontSize="sm" color="gray.400" _hover={{ color: 'white' }}>
+            <Link 
+              href="#" 
+              fontSize="sm" 
+              color="#8b8b8b" 
+              _hover={{ color: 'white' }}
+              transition="color 0.2s"
+            >
               Compliances
             </Link>
           </HStack>

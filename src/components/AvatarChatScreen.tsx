@@ -10,6 +10,11 @@ import {
   detectLanguage,
   type ChatSession,
 } from '../service/groq'
+import { 
+  getOrCreateAnonymousUser, 
+  saveConversation,
+  type ConversationHistory 
+} from '../service/anonymousAuth'
 import { ttsService, detectResponseEmotion, type VoiceEmotion } from '../service/textToSpeech'
 import TherapistAvatar from './TherapistAvatar'
 import CrisisAlert from './CrisisAlert'
@@ -316,9 +321,40 @@ export default function AvatarChatScreen({
   }, [initialMessage, chatSession, messages.length, handleSend])
 
   /**
+   * Save conversation when clearing
+   */
+  const saveCurrentConversation = () => {
+    if (messages.length <= 1) return // Don't save empty conversations
+    
+    try {
+      const user = getOrCreateAnonymousUser()
+      const conversation: ConversationHistory = {
+        id: generateId(),
+        hash: user.hash,
+        startedAt: new Date(),
+        messages: messages.map(msg => ({
+          role: msg.role === 'user' ? 'user' : 'ai',
+          content: msg.content,
+          timestamp: msg.timestamp,
+          emotion: msg.emotion
+        })),
+        summary: messages.find(m => m.role === 'user')?.content.substring(0, 100) + '...'
+      }
+      
+      saveConversation(conversation)
+      console.log('✅ Voice conversation saved:', conversation.id)
+    } catch (error) {
+      console.warn('Failed to save conversation:', error)
+    }
+  }
+
+  /**
    * Clear conversation
    */
   const handleClear = () => {
+    // Save current conversation first
+    saveCurrentConversation()
+    
     ttsService.stop()
     const session = createChatSession()
     setChatSession(session)

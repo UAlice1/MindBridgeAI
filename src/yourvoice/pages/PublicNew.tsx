@@ -72,17 +72,20 @@ export function Landing() {
                 {t('Your space, your ID', 'Umwanya wawe, indangamuntu yawe')}
               </h2>
               <p className="text-sm text-soft">
-                {t("No name or account is needed for this prototype.", 'Nta zina cyangwa konti bisabwa kuri prototype.')}
+                {t("Click 'Start anonymously' to create your unique ID and answer security questions.", 'Kanda \'Tangira wihishe\' kugira ngo ubone ID yawe idasanzwe kandi usubize ibibazo by\'umutekano.')}
               </p>
             </div>
             
             <div className="rounded-xl bg-leaf p-4">
+              <p className="text-xs font-semibold text-pine mb-2">
+                {t('Example ID format:', 'Ishusho y\'ID:')}
+              </p>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-lg font-bold text-pine">{alias}</span>
                 <button 
                   onClick={copy}
                   className="rounded-lg p-2 hover:bg-white transition-colors" 
-                  title={t('Copy ID', 'Koporora ID')}
+                  title={t('Copy example', 'Koporora urugero')}
                 >
                   {copied ? (
                     <FiCheck className="size-5 text-pine" />
@@ -94,7 +97,7 @@ export function Landing() {
             </div>
             
             <p className="text-xs text-soft">
-              {t("Save this ID somewhere private. It helps you recognize this browser's space, but it cannot restore data on another device.", "Bika iyi ID ahantu h'ibanga. Ikugufasha kumenyekanisha umwanya w'iyi mushakisha, ariko ntishobora kugarura amakuru ku kindi gikoresho.")}
+              {t("After creating your account, save your ID somewhere private. You'll use it to login and access your conversations.", "Nyuma yo gufungura konti yawe, bika ID yawe ahantu h'ibanga. Uzayikoresha kwinjira no kubona ibiganiro byawe.")}
             </p>
           </div>
         </div>
@@ -191,14 +194,6 @@ export function Landing() {
           </Link>
         </div>
       </section>
-
-      {/* Footer Note */}
-      <footer className="border-t border-line px-4 py-8 text-center">
-        <p className="text-sm text-soft">
-          {t('Made with care for young people in Rwanda. This is a UI prototype, not a live care service.', 'Yakozwe n\'urukundo ku rubyiruko mu Rwanda. Iyi ni prototype, si serivisi nyayo.')}
-        </p>
-        <p className="mt-2 text-xs text-soft">© YVoice 2.0</p>
-      </footer>
     </div>
   )
 }

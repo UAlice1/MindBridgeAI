@@ -3,8 +3,10 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AppContext, type AppState, type Lang } from './lib/context'
 import { newAlias } from './lib/identity'
 import { AppLayout, HelpDialog, PublicLayout, StaffLayout } from './components/Layouts'
-import { Join, Login, StaffLogin } from './pages/Public'
+import { Join, Login } from './pages/PublicAuth'
+import { StaffLogin } from './pages/Public'
 import { Landing } from './pages/PublicNew'
+import { Terms, Privacy, Compliance } from './pages/Legal'
 import { Chat, Listen } from './pages/Ai'
 import { Home } from './pages/MemberNew'
 import { Mood, Settings, Support } from './pages/Member'
@@ -38,6 +40,9 @@ export default function App() {
             <Route index element={<Landing />} />
             <Route path="join" element={<Join />} />
             <Route path="login" element={<Login />} />
+            <Route path="terms" element={<Terms />} />
+            <Route path="privacy" element={<Privacy />} />
+            <Route path="compliance" element={<Compliance />} />
             <Route path="partners" element={<div className="mx-auto max-w-6xl px-4 py-6"><Partners /></div>} />
             <Route path="staff/login" element={<StaffLogin />} />
           </Route>

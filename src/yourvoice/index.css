@@ -33,7 +33,7 @@
 @utility btn-line { @apply btn border border-line bg-white text-pine hover:bg-leaf; }
 @utility btn-danger { @apply btn bg-rose text-white hover:opacity-90; }
 @utility card { @apply rounded-3xl bg-white p-5 sm:p-6 shadow-lg; }
-@utility field { @apply w-full rounded-2xl border border-line bg-white px-4 py-3 text-ink; }
+@utility field { @apply w-full rounded-2xl bg-white px-4 py-3 text-ink; }
 @utility label { @apply mb-1.5 block font-bold; }
 @utility h1 { @apply text-3xl font-extrabold tracking-tight sm:text-4xl; }
 @utility h2 { @apply text-xl font-extrabold; }

@@ -99,10 +99,10 @@ class SmartAI {
     if (huggingFaceTherapist.isConfigured()) {
       try {
         console.log('🤖 Trying HuggingFace AI...');
-        const response = await huggingFaceTherapist.generateResponse(conversationHistory);
+        const response = await huggingFaceTherapist.generateResponse(conversationHistory, lang);
         
         // Check if it's a "model loading" message
-        if (response.includes('warming up') || response.includes('loading')) {
+        if (response.includes('warming up') || response.includes('loading') || response.includes('Ndasubiramo')) {
           console.log('⏳ HuggingFace model loading, trying Groq instead...');
           throw new Error('MODEL_LOADING');
         }
@@ -130,7 +130,7 @@ class SmartAI {
       // Convert message format and send
       const latestUserMessage = conversationHistory[conversationHistory.length - 1];
       if (latestUserMessage.role === 'user') {
-        const response = await sendMessage(session, latestUserMessage.content);
+        const response = await sendMessage(session, latestUserMessage.content, lang);
         console.log('✅ Groq response successful');
         return response;
       }

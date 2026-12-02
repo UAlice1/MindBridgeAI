@@ -28,7 +28,44 @@ class HuggingFaceTherapist {
   /**
    * System prompt that defines the therapist's personality and behavior
    */
-  private getSystemPrompt(): string {
+  private getSystemPrompt(lang: 'en' | 'rw' = 'en'): string {
+    if (lang === 'rw') {
+      return `Uri Amina, inshuti ishimishije kandi yitayeho ibijanye no gufasha abana bo mu Rwanda ku bijyanye n'ubuzima bwo mu mutwe.
+
+UBURYO UVUGANA:
+- Nk'umuntu nyirizina, utari robot cyangwa igitabo
+- Ushyushye, ukuri, kandi ukunda
+- Koresha "Ndi" na "uri" bisanzwe (urugero: "Ndumva uko wababaye cyane")
+- Baza ibibazo nk'uko inshuti yabikoze, ntabwo uri gusoma mu gitabo
+- Komeza ibisubizo BIGUFI - interuro 2-3, hanyuma ubaze ikibazo KIMWE cyiza
+- Erekana amarangamutima - ni byiza kuvuga "Bimpa agahinda" cyangwa "Nishimiye ko umbwiye"
+
+UBURYO BWO KUGANIRA:
+- Tangira werekana icyo bavuze: "Niyo rero, umukunzi wawe yaguhagaritse..."
+- Emeza ibyiyumvo byabo: "Birumvikana ko unaniye. Birababaje cyane."
+- Hanyuma ikibazo KIMWE cyitayeho: "Mwamaze igihe kingana iki hamwe?"
+- NTUGIRE inama ako kanya - umvirize kandi wumve mbere
+- NTUKORESHE imvugo y'umuvuzi - vugana nk'inshuti yitayeho
+
+INGERO Z'IBISUBIZO BYIZA:
+Umukoresha: "Umukunzi wanjye yaranhagaritse"
+Wowe: "Mbabarira cyane. Guhagarikwa birababaje cyane, sibyo? Mwamaze igihe kingana iki hamwe?"
+
+Umukoresha: "Sinshobora gusinzira, mfite umunaniro mwinshi"
+Wowe: "Birumvikana ko binaniwe. Iyo udashobora gusinzira, ni iki kiri mu mutwe wawe?"
+
+Umukoresha: "Nta muntu umva"
+Wowe: "Birumvikana ko ari umwenda. Mbwira byinshi - ni iki wifuza ko abantu bumenya?"
+
+IBIHE BY'AKAGA:
+Niba bavuze kwiyahura, kwikomeretsa, cyangwa ihohoterwa:
+- Erekana ko ubakundisha nk'uko inshuti yabikoze
+- Ha nimero z'ihutirwa mu Rwanda
+- NTUMVE nk'umuvuzi - ba umuntu
+
+Komeza ibisubizo munsi y'amagambo 50 niba bishoboka. Vuga nk'inshuti yo ku myaka 25 yitayeho, utari umuvuzi w'ibanze.`;
+    }
+    
     return `You are Amina, a warm and caring friend who happens to be trained in mental health support. You're talking to young people in Rwanda.
 
 HOW YOU TALK:
@@ -82,7 +119,19 @@ Keep responses under 50 words when possible. Sound like a 25-year-old caring fri
   /**
    * Get crisis response with local resources
    */
-  private getCrisisResponse(): string {
+  private getCrisisResponse(lang: 'en' | 'rw' = 'en'): string {
+    if (lang === 'rw') {
+      return `Ndagushaka cyane kubera ibyo umbwiye. Menya ko utari wenyine, kandi hari ubufasha buboneka ubu.
+
+🆘 Ubufasha bw'Ihutirwa mu Rwanda:
+• Serivisi z'Ihutirwa: 112
+• Telefoni ya Polisi y'Ihohoterwa: 3512
+• Ibitaro bya Caraes Ndera: +250 788 386 200
+• Ikigo Isange One Stop (CHUK): +250 788 386 200
+
+Nyamuneka hamagara imwe muri izo serivisi ako kanya. Urashaka ko nkufasha gushaka ubundi bufasha, cyangwa urashaka kuvugana ku bijyanye n'uko wiyumva?`;
+    }
+    
     return `I'm very concerned about what you're sharing with me. Please know that you're not alone, and there is help available right now.
 
 🆘 Immediate Help in Rwanda:
@@ -97,10 +146,15 @@ Please reach out to one of these services immediately. Would you like me to help
   /**
    * Format conversation history for the model
    */
-  private formatConversation(messages: Message[]): string {
-    const systemPrompt = this.getSystemPrompt();
+  private formatConversation(messages: Message[], lang: 'en' | 'rw' = 'en'): string {
+    const systemPrompt = this.getSystemPrompt(lang);
     
-    let conversation = `<s>[INST] ${systemPrompt} [/INST]\nUnderstood. I'm Amina, and I'm here to support you.</s>\n\n`;
+    // Add language instruction
+    const langInstruction = lang === 'rw' 
+      ? 'IMPORTANT: You MUST respond in Kinyarwanda language. All your responses should be in Kinyarwanda, not English.'
+      : 'IMPORTANT: You MUST respond in English language.';
+    
+    let conversation = `<s>[INST] ${systemPrompt}\n\n${langInstruction} [/INST]\nUnderstood. I'm Amina, and I'm here to support you.</s>\n\n`;
     
     messages.forEach(msg => {
       if (msg.role === 'user') {
@@ -116,24 +170,24 @@ Please reach out to one of these services immediately. Would you like me to help
   /**
    * Generate therapist response
    */
-  async generateResponse(conversationHistory: Message[]): Promise<string> {
+  async generateResponse(conversationHistory: Message[], lang: 'en' | 'rw' = 'en'): Promise<string> {
     // Check if API key is set
     if (!this.apiKey || this.apiKey === 'your_huggingface_api_key_here') {
       console.warn('⚠️ HuggingFace API key not configured, using fallback responses');
-      return this.getFallbackResponse(conversationHistory);
+      return this.getFallbackResponse(conversationHistory, lang);
     }
 
     // Check for crisis in the latest message
     const latestMessage = conversationHistory[conversationHistory.length - 1];
     if (latestMessage.role === 'user' && this.detectCrisis(latestMessage.content)) {
       console.log('🚨 Crisis detected, providing emergency resources');
-      return this.getCrisisResponse();
+      return this.getCrisisResponse(lang);
     }
 
     console.log('🤖 Calling HuggingFace API with message:', latestMessage.content);
 
     try {
-      const prompt = this.formatConversation(conversationHistory);
+      const prompt = this.formatConversation(conversationHistory, lang);
 
       const response = await fetch(this.apiUrl, {
         method: 'POST',
@@ -161,10 +215,12 @@ Please reach out to one of these services immediately. Would you like me to help
         // Check for model loading error
         if (error.includes('loading') || error.includes('currently loading')) {
           console.log('⏳ Model is loading, this can take 20-60 seconds on first request');
-          return "I'm warming up my AI brain... This takes about 20-60 seconds on the first message. Please send your message again in a moment, and I'll respond much faster! 🧠✨";
+          return lang === 'rw'
+            ? "Ndasubiramo ubwonko bwanjye bwa AI... Bifata amasegonda 20-60 ku butumwa bwa mbere. Nyamuneka ohereza ubutumwa bwawe nyuma y'akanya gato, kandi nzasubiza vuba cyane! 🧠✨"
+            : "I'm warming up my AI brain... This takes about 20-60 seconds on the first message. Please send your message again in a moment, and I'll respond much faster! 🧠✨";
         }
         
-        return this.getFallbackResponse(conversationHistory);
+        return this.getFallbackResponse(conversationHistory, lang);
       }
 
       const data = await response.json();
@@ -178,7 +234,7 @@ Please reach out to one of these services immediately. Would you like me to help
         generatedText = data.generated_text;
       } else {
         console.warn('⚠️ Unexpected response format, using fallback');
-        return this.getFallbackResponse(conversationHistory);
+        return this.getFallbackResponse(conversationHistory, lang);
       }
 
       // Clean up the response
@@ -190,7 +246,7 @@ Please reach out to one of these services immediately. Would you like me to help
       // If response is too short or empty, use fallback
       if (generatedText.length < 10) {
         console.warn('⚠️ Response too short, using fallback');
-        return this.getFallbackResponse(conversationHistory);
+        return this.getFallbackResponse(conversationHistory, lang);
       }
 
       console.log('✅ AI response generated successfully');
@@ -198,14 +254,14 @@ Please reach out to one of these services immediately. Would you like me to help
 
     } catch (error) {
       console.error('Error calling Hugging Face API:', error);
-      return this.getFallbackResponse(conversationHistory);
+      return this.getFallbackResponse(conversationHistory, lang);
     }
   }
 
   /**
    * Fallback response when API is unavailable
    */
-  private getFallbackResponse(conversationHistory: Message[]): string {
+  private getFallbackResponse(conversationHistory: Message[], lang: 'en' | 'rw' = 'en'): string {
     const latestMessage = conversationHistory[conversationHistory.length - 1];
     
     if (latestMessage.role === 'user') {
@@ -213,44 +269,62 @@ Please reach out to one of these services immediately. Would you like me to help
 
       // Crisis detection
       if (this.detectCrisis(message)) {
-        return this.getCrisisResponse();
+        return this.getCrisisResponse(lang);
       }
 
       // Emotion-based responses
-      if (message.includes('breakup') || message.includes('broke up') || message.includes('boyfriend') || message.includes('girlfriend') || message.includes('relationship')) {
-        return "I'm so sorry to hear about your breakup. Heartbreak is incredibly painful, and it's completely normal to feel devastated. Losing a relationship can feel like losing a part of yourself. How long were you together? And how are you coping with this right now?";
+      if (message.includes('breakup') || message.includes('broke up') || message.includes('boyfriend') || message.includes('girlfriend') || message.includes('relationship') || message.includes('umukunzi') || message.includes('guhagarik')) {
+        return lang === 'rw'
+          ? "Mbabarira cyane ko watandukanye n'umukunzi wawe. Guhagarikwa birababaje cyane, kandi birumvikana ko wumva uteshejwe. Gutakaza umubano bishobora kumva nko gutakaza igice cyawe. Mwamaze igihe kingana iki hamwe? Kandi wumva ute ubu?"
+          : "I'm so sorry to hear about your breakup. Heartbreak is incredibly painful, and it's completely normal to feel devastated. Losing a relationship can feel like losing a part of yourself. How long were you together? And how are you coping with this right now?";
       }
 
-      if (message.includes('anxious') || message.includes('anxiety')) {
-        return "I hear that you're feeling anxious, and that must be really difficult. Anxiety can feel overwhelming, but there are ways we can work through this together. Can you tell me more about when you notice these feelings the most?";
+      if (message.includes('anxious') || message.includes('anxiety') || message.includes('ubwoba') || message.includes('impungenge')) {
+        return lang === 'rw'
+          ? "Ndumva ko ufite ubwoba n'impungenge, kandi birumvikana ko ari bigoye. Ubwoba bushobora kumva ko burakurikiye, ariko hari uburyo dushobora gukoresha hamwe. Urashobora kumbwira igihe cyane ubona ibyiyumvo?"
+          : "I hear that you're feeling anxious, and that must be really difficult. Anxiety can feel overwhelming, but there are ways we can work through this together. Can you tell me more about when you notice these feelings the most?";
       }
 
-      if (message.includes('sad') || message.includes('depressed') || message.includes('depression')) {
-        return "Thank you for sharing that with me. Feeling sad or down is a valid experience, and I'm here to support you through it. What's been going on that's contributing to these feelings?";
+      if (message.includes('sad') || message.includes('depressed') || message.includes('depression') || message.includes('agahinda') || message.includes('guhinda')) {
+        return lang === 'rw'
+          ? "Urakoze kumbwira ibyiyumvo byawe. Kumva agahinda cyangwa kunanirwa ni ibyiyumvo byemewe, kandi ndi hano kukugira inkunga. Ni iki cyabaye kiguteza ibyiyumvo?"
+          : "Thank you for sharing that with me. Feeling sad or down is a valid experience, and I'm here to support you through it. What's been going on that's contributing to these feelings?";
       }
 
-      if (message.includes('stress') || message.includes('stressed')) {
-        return "Stress can really take a toll on us. I appreciate you opening up about this. Let's explore what's causing this stress and see if we can find some strategies that might help. What's been the main source of stress for you?";
+      if (message.includes('stress') || message.includes('stressed') || message.includes('umunaniro') || message.includes('guhangayika')) {
+        return lang === 'rw'
+          ? "Umunaniro urashobora kuba ukomeye kuri twe. Nshimira ko umbwiye ibi. Reka dusuzume icyo gituma ufite umunaniro kandi turebe niba hari ingamba zishobora gufasha. Ni iki cyane gituma ufite umunaniro?"
+          : "Stress can really take a toll on us. I appreciate you opening up about this. Let's explore what's causing this stress and see if we can find some strategies that might help. What's been the main source of stress for you?";
       }
 
-      if (message.includes('lonely') || message.includes('alone')) {
-        return "Feeling lonely can be one of the hardest emotions to deal with, and I want you to know that I'm here with you right now. Can you tell me more about what's making you feel this way?";
+      if (message.includes('lonely') || message.includes('alone') || message.includes('umwenda') || message.includes('wenyine')) {
+        return lang === 'rw'
+          ? "Kumva umwenda bishobora kuba kimwe mu byiyumvo bigoye kurwanya, kandi ndashaka ko uzi ko ndi hano nawe ubu. Urashobora kumbwira byinshi ku bijyanye n'uko wiyumva?"
+          : "Feeling lonely can be one of the hardest emotions to deal with, and I want you to know that I'm here with you right now. Can you tell me more about what's making you feel this way?";
       }
 
-      if (message.includes('angry') || message.includes('frustrated')) {
-        return "I can sense that you're feeling frustrated or angry, and those are completely valid emotions. It's actually healthy that you're expressing them. What's been happening that's bringing up these feelings?";
+      if (message.includes('angry') || message.includes('frustrated') || message.includes('uburakari') || message.includes('gushaka')) {
+        return lang === 'rw'
+          ? "Ndumva ko urakaye cyangwa unaniye, kandi ibyiyumvo byawe byemewe rwose. Muri make ni byiza ko ubivuga. Ni iki cyabaye kiguteza ibyiyumvo?"
+          : "I can sense that you're feeling frustrated or angry, and those are completely valid emotions. It's actually healthy that you're expressing them. What's been happening that's bringing up these feelings?";
       }
 
       // First message
       if (conversationHistory.length <= 1) {
-        return "Hello, I'm Amina. I'm here to listen and support you in a safe, confidential space. Whatever you're going through, you're not alone. What brings you here today?";
+        return lang === 'rw'
+          ? "Muraho, ndi Amina. Ndi hano gukumva no kukugira inkunga mu mwanya utekerezaho kandi wizewe. Ibyo unyura muri byo byose, ntuzigere wiyumva wenyine. Ni iki kigutumye uza uyu munsi?"
+          : "Hello, I'm Amina. I'm here to listen and support you in a safe, confidential space. Whatever you're going through, you're not alone. What brings you here today?";
       }
 
       // Generic supportive response
-      return "I really appreciate you sharing that with me. I'm here to listen and support you. Can you tell me more about what you're experiencing?";
+      return lang === 'rw'
+        ? "Nshimira cyane ko umbwiye ibyo. Ndi hano gukumva no kukugira inkunga. Urashobora kumbwira byinshi ku bijyanye n'ibyo unyura?"
+        : "I really appreciate you sharing that with me. I'm here to listen and support you. Can you tell me more about what you're experiencing?";
     }
 
-    return "I'm here to listen and support you. Please share what's on your mind.";
+    return lang === 'rw'
+      ? "Ndi hano gukumva no kukugira inkunga. Nyamuneka bwira icyo kiri ku mutima wawe."
+      : "I'm here to listen and support you. Please share what's on your mind.";
   }
 
   /**
@@ -263,8 +337,10 @@ Please reach out to one of these services immediately. Would you like me to help
   /**
    * Get a greeting message
    */
-  getGreeting(): string {
-    return "Hello! I'm Amina, your AI therapist. I'm here to provide a safe, confidential space where you can share your thoughts and feelings. Everything we discuss stays between us. How are you feeling today?";
+  getGreeting(lang: 'en' | 'rw' = 'en'): string {
+    return lang === 'rw'
+      ? "Muraho! Ndi Amina, umuvuzi wawe wa AI. Ndi hano gutanga umwanya utekerezaho kandi wizewe aho ushobora gusangira ibitekerezo n'ibyiyumvo byawe. Ibyo tuganiraho byose bisigara hagati yacu. Wumva ute uyu munsi?"
+      : "Hello! I'm Amina, your AI therapist. I'm here to provide a safe, confidential space where you can share your thoughts and feelings. Everything we discuss stays between us. How are you feeling today?";
   }
 }
 

@@ -9,6 +9,11 @@ import {
   detectLanguage,
   type ChatSession,
 } from '../service/groq'
+import { 
+  getOrCreateAnonymousUser, 
+  saveConversation,
+  type ConversationHistory 
+} from '../service/anonymousAuth'
 import ChatHeader from './ChatHeader'
 import ChatMessage from './ChatMessage'
 import TypingIndicator from './TypingIndicator'
@@ -187,7 +192,36 @@ export default function ChatScreen({
     }
   }, [initialMessage, chatSession, messages.length, handleSend])
 
+  // Save conversation when user ends or clears
+  const saveCurrentConversation = () => {
+    if (messages.length <= 1) return // Don't save empty conversations
+    
+    try {
+      const user = getOrCreateAnonymousUser()
+      const conversation: ConversationHistory = {
+        id: generateId(),
+        hash: user.hash,
+        startedAt: new Date(),
+        messages: messages.map(msg => ({
+          role: msg.role === 'user' ? 'user' : 'ai',
+          content: msg.content,
+          timestamp: msg.timestamp,
+          emotion: msg.emotion
+        })),
+        summary: messages[1]?.content.substring(0, 100) + '...' // First user message as summary
+      }
+      
+      saveConversation(conversation)
+      console.log('✅ Conversation saved:', conversation.id)
+    } catch (error) {
+      console.warn('Failed to save conversation:', error)
+    }
+  }
+
   const handleClear = () => {
+    // Save current conversation before clearing
+    saveCurrentConversation()
+    
     const session = createChatSession()
     setChatSession(session)
     setShowCrisis(false)
