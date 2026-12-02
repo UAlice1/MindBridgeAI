@@ -5,12 +5,22 @@
 
 const STORAGE_KEY = 'yourvoice_anonymous_hash'
 const CONVERSATIONS_KEY = 'yourvoice_conversations'
+const SECURITY_ANSWERS_KEY = 'yourvoice_security_answers'
 
 export interface AnonymousUser {
   hash: string
   createdAt: Date
   lastActive: Date
   conversationCount: number
+  hasSecurityQuestions?: boolean
+}
+
+export interface SecurityAnswers {
+  hash: string
+  question1: string  // favorite color
+  question2: string  // close friend name
+  question3: string  // birth year
+  createdAt: Date
 }
 
 export interface ConversationHistory {
@@ -36,6 +46,20 @@ function generateHash(): string {
   
   // Create a hash that looks like: YV-abc123def456ghi789
   return `YV-${timestamp}${randomPart}${extraRandom}`.toUpperCase().slice(0, 20)
+}
+
+/**
+ * Simple hash function for security answers
+ */
+function simpleHash(text: string): string {
+  let hash = 0
+  const str = text.toLowerCase().trim()
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i)
+    hash = ((hash << 5) - hash) + char
+    hash = hash & hash
+  }
+  return Math.abs(hash).toString(36)
 }
 
 /**
@@ -188,4 +212,95 @@ export function generateReportId(): string {
   const timestamp = Date.now().toString(36)
   const random = Math.random().toString(36).substring(2, 11)
   return `RPT-${timestamp}${random}`.toUpperCase()
+}
+
+
+/**
+ * Save security question answers for ID recovery
+ */
+export function saveSecurityAnswers(hash: string, answers: {
+  favoriteColor: string
+  closeFriend: string
+  birthYear: string
+}): void {
+  try {
+    const securityData: SecurityAnswers = {
+      hash,
+      question1: simpleHash(answers.favoriteColor),
+      question2: simpleHash(answers.closeFriend),
+      question3: simpleHash(answers.birthYear),
+      createdAt: new Date(),
+    }
+    
+    // Store hashed answers
+    const allAnswers = getAllSecurityAnswers()
+    allAnswers.push(securityData)
+    localStorage.setItem(SECURITY_ANSWERS_KEY, JSON.stringify(allAnswers))
+    
+    // Update user record
+    updateAnonymousUser({ hasSecurityQuestions: true })
+  } catch (error) {
+    console.warn('Could not save security answers:', error)
+  }
+}
+
+/**
+ * Get all security answers from storage
+ */
+function getAllSecurityAnswers(): SecurityAnswers[] {
+  try {
+    const stored = localStorage.getItem(SECURITY_ANSWERS_KEY)
+    return stored ? JSON.parse(stored) : []
+  } catch (error) {
+    console.warn('Could not load security answers:', error)
+    return []
+  }
+}
+
+/**
+ * Verify security answers and recover hash ID
+ */
+export function recoverHashWithSecurityAnswers(answers: {
+  favoriteColor: string
+  closeFriend: string
+  birthYear: string
+}): string | null {
+  try {
+    const allAnswers = getAllSecurityAnswers()
+    
+    const hashedAnswers = {
+      q1: simpleHash(answers.favoriteColor),
+      q2: simpleHash(answers.closeFriend),
+      q3: simpleHash(answers.birthYear),
+    }
+    
+    // Find matching security record
+    const match = allAnswers.find(record => 
+      record.question1 === hashedAnswers.q1 &&
+      record.question2 === hashedAnswers.q2 &&
+      record.question3 === hashedAnswers.q3
+    )
+    
+    if (match) {
+      return match.hash
+    }
+    
+    return null
+  } catch (error) {
+    console.warn('Could not verify security answers:', error)
+    return null
+  }
+}
+
+/**
+ * Check if hash has security questions set up
+ */
+export function hasSecurityQuestions(hash: string): boolean {
+  try {
+    const allAnswers = getAllSecurityAnswers()
+    return allAnswers.some(record => record.hash === hash)
+  } catch (error) {
+    console.warn('Could not check security questions:', error)
+    return false
+  }
 }

@@ -15,6 +15,7 @@ import { ChatMessage } from './ChatMessage';
 import { ChatInput } from './ChatInput';
 import { CrisisAlert } from './CrisisAlert';
 import { conversationApi, reportApi, type Message, type CaseType, type RiskLevel } from '../service/api';
+import { huggingFaceTherapist, type Message as HFMessage } from '../service/huggingface';
 
 interface IntegratedChatScreenProps {
   userId: string;
@@ -30,12 +31,30 @@ export function IntegratedChatScreen({ userId, anonymousHash, onBack }: Integrat
   const [showCrisis, setShowCrisis] = useState(false);
   const [showReportPrompt, setShowReportPrompt] = useState(false);
   const [pendingReportData, setPendingReportData] = useState<any>(null);
+  const [conversationHistory, setConversationHistory] = useState<HFMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const toast = useToast();
 
   // Start conversation on mount
   useEffect(() => {
     startConversation();
+    
+    // Add greeting message from AI therapist
+    const greeting = huggingFaceTherapist.getGreeting();
+    const greetingMessage: Message = {
+      id: `greeting-${Date.now()}`,
+      conversationId: 'pending',
+      role: 'AI',
+      content: greeting,
+      timestamp: new Date().toISOString(),
+      language: 'EN',
+    };
+    setMessages([greetingMessage]);
+    
+    // Add to conversation history for Hugging Face
+    setConversationHistory([
+      { role: 'assistant', content: greeting }
+    ]);
   }, []);
 
   // Auto-scroll to bottom
@@ -217,9 +236,15 @@ export function IntegratedChatScreen({ userId, anonymousHash, onBack }: Integrat
 
     setIsSaving(false);
 
-    // Simulate AI response (replace with actual Groq API call)
+    // Add user message to conversation history for Hugging Face
+    setConversationHistory(prev => [
+      ...prev,
+      { role: 'user', content }
+    ]);
+
+    // Get AI therapist response using Hugging Face
     setTimeout(async () => {
-      let aiResponse = "I'm here to listen and support you. Can you tell me more about what you're experiencing?";
+      let aiResponse = "";
       
       if (sensitiveCase) {
         // MANDATORY REPORTING - Automatically create report (Life in danger or serious crime)
@@ -264,6 +289,23 @@ export function IntegratedChatScreen({ userId, anonymousHash, onBack }: Integrat
           setPendingReportData(sensitiveCase);
           setShowReportPrompt(true);
         }
+      } else {
+        // No crisis - get natural therapist response from Hugging Face
+        try {
+          aiResponse = await huggingFaceTherapist.generateResponse(conversationHistory);
+        } catch (error: any) {
+          console.error('Therapist AI error:', error);
+          
+          // Fallback response if AI fails
+          aiResponse = "I'm here to listen and support you. Can you tell me more about what you're experiencing?";
+          
+          toast({
+            title: 'AI Temporarily Unavailable',
+            description: 'Using fallback response. Please try again.',
+            status: 'warning',
+            duration: 3000,
+          });
+        }
       }
 
       const aiMessage: Message = {
@@ -275,6 +317,12 @@ export function IntegratedChatScreen({ userId, anonymousHash, onBack }: Integrat
         language: 'EN',
       };
       setMessages(prev => [...prev, aiMessage]);
+
+      // Add AI response to conversation history
+      setConversationHistory(prev => [
+        ...prev,
+        { role: 'assistant', content: aiResponse }
+      ]);
 
       // Save AI message to backend
       const savedAiMessage = await saveMessage('AI', aiResponse);
@@ -375,6 +423,9 @@ export function IntegratedChatScreen({ userId, anonymousHash, onBack }: Integrat
       >
         <HStack>
           <Badge colorScheme="green">Connected to Backend</Badge>
+          <Badge colorScheme={huggingFaceTherapist.isConfigured() ? 'purple' : 'orange'}>
+            {huggingFaceTherapist.isConfigured() ? 'AI Therapist Active' : 'AI Fallback Mode'}
+          </Badge>
           <Badge colorScheme="blue">{messages.length} messages</Badge>
         </HStack>
         {isSaving && (

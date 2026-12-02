@@ -69,7 +69,7 @@ export function Report() {
         </>}
         {step === 2 && <>
           <fieldset><legend className="label">{t('Who should receive this?', 'Ni nde wayakira?')}</legend><div className="grid gap-2">{receivers.map(p => (
-            <label key={p.id} className="flex items-start gap-3 rounded-2xl border border-line p-4 has-checked:border-pine has-checked:bg-leaf"><input type="radio" name="to" className="mt-1 size-5 accent-pine" checked={to === p.id} onChange={() => setTo(p.id)} /><span><b>{p.name}</b>{p.featured && <span className="ml-2 rounded-full bg-sun px-2 py-0.5 text-sm font-bold">{t('Suggested', 'Byagirwamo inama')}</span>}<span className="block text-soft">{t(p.about, p.aboutRw)}</span></span></label>
+            <label key={p.id} className="flex items-start gap-3 rounded-2xl p-4 shadow-md has-checked:bg-leaf has-checked:ring-2 has-checked:ring-pine"><input type="radio" name="to" className="mt-1 size-5 accent-pine" checked={to === p.id} onChange={() => setTo(p.id)} /><span><b>{p.name}</b>{p.featured && <span className="ml-2 rounded-full bg-sun px-2 py-0.5 text-sm font-bold">{t('Suggested', 'Byagirwamo inama')}</span>}<span className="block text-soft">{t(p.about, p.aboutRw)}</span></span></label>
           ))}</div></fieldset>
           <label className="label mt-5" htmlFor="contact">{t('How may they reply?', 'Bagusubiza bate?')}</label>
           <select id="contact" className="field" value={contact} onChange={e => setContact(e.target.value)}><option value="app">{t('Only inside YourVoice', 'Muri YourVoice gusa')}</option><option value="none">{t('Do not reply', 'Ntibasubize')}</option></select>

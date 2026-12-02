@@ -14,6 +14,7 @@ import { IntegratedReportForm } from './components/IntegratedReportForm'
 import { IntegratedDashboard } from './components/IntegratedDashboard'
 import { AnonymousLogin } from './components/AnonymousLogin'
 import { UserHistory } from './components/UserHistory'
+import Footer from './components/Footer'
 
 type Screen = 'login' | 'history' | 'home' | 'chat' | 'avatar-chat' | 'dashboard' | 'submission-report'
 type ChatMode = 'text' | 'avatar'
@@ -116,79 +117,86 @@ export default function App() {
         />
       )}
 
-      {/* Main content */}
-      <Box flex={1} h="100%" overflow="hidden">
-        <AnimatePresence mode="wait">
-          {screen === 'history' ? (
-            <UserHistory
-              key="history"
-              anonymousHash={anonymousHash}
-              onLogout={handleLogout}
-              onStartChat={() => setScreen('home')}
-            />
-          ) : screen === 'home' ? (
-            <HomeScreen
-              key="home"
-              language={language}
-              onLanguageChange={setLanguage}
-              onSend={handleStartChat}
-              onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-              onOpenDashboard={handleOpenDashboard}
-              onOpenSubmissionReport={handleOpenSubmissionReport}
-              anonymousHash={anonymousHash}
-            />
-          ) : screen === 'chat' ? (
-            chatMode === 'text' ? (
-              <IntegratedChatScreen
-                key={`chat-${sessionCount}`}
-                userId={userId}
+      {/* Main content with footer */}
+      <Box flex={1} h="100%" overflow="auto" display="flex" flexDirection="column">
+        <Box flex={1} overflow="auto">
+          <AnimatePresence mode="wait">
+            {screen === 'history' ? (
+              <UserHistory
+                key="history"
                 anonymousHash={anonymousHash}
-                onBack={handleNewChat}
+                onLogout={handleLogout}
+                onStartChat={() => setScreen('home')}
               />
-            ) : (
-              <ChatScreen
-                key={`chat-${sessionCount}`}
+            ) : screen === 'home' ? (
+              <HomeScreen
+                key="home"
+                language={language}
+                onLanguageChange={setLanguage}
+                onSend={handleStartChat}
+                onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+                onOpenDashboard={handleOpenDashboard}
+                onOpenSubmissionReport={handleOpenSubmissionReport}
+                anonymousHash={anonymousHash}
+              />
+            ) : screen === 'chat' ? (
+              chatMode === 'text' ? (
+                <IntegratedChatScreen
+                  key={`chat-${sessionCount}`}
+                  userId={userId}
+                  anonymousHash={anonymousHash}
+                  onBack={handleNewChat}
+                />
+              ) : (
+                <ChatScreen
+                  key={`chat-${sessionCount}`}
+                  language={language}
+                  initialMessage={initialMessage}
+                  onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+                  onNewChat={handleNewChat}
+                />
+              )
+            ) : screen === 'avatar-chat' ? (
+              <AvatarChatScreen
+                key={`avatar-chat-${sessionCount}`}
                 language={language}
                 initialMessage={initialMessage}
                 onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
                 onNewChat={handleNewChat}
               />
-            )
-          ) : screen === 'avatar-chat' ? (
-            <AvatarChatScreen
-              key={`avatar-chat-${sessionCount}`}
-              language={language}
-              initialMessage={initialMessage}
-              onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-              onNewChat={handleNewChat}
-            />
-          ) : screen === 'submission-report' ? (
-            <IntegratedReportForm
-              key="submission-report"
-              userId={userId}
-              onSuccess={(reportId) => {
-                console.log('Report submitted:', reportId);
-                handleCloseSubmissionReport();
-              }}
-              onCancel={handleCloseSubmissionReport}
-            />
-          ) : (
-            <Box>
-              <Button 
-                onClick={handleCloseDashboard} 
-                position="absolute" 
-                top={4} 
-                left={4}
-                variant="outline"
-              >
-                ← Back
-              </Button>
-              <IntegratedDashboard
-                key="dashboard"
+            ) : screen === 'submission-report' ? (
+              <IntegratedReportForm
+                key="submission-report"
+                userId={userId}
+                onSuccess={(reportId) => {
+                  console.log('Report submitted:', reportId);
+                  handleCloseSubmissionReport();
+                }}
+                onCancel={handleCloseSubmissionReport}
               />
-            </Box>
-          )}
-        </AnimatePresence>
+            ) : (
+              <Box>
+                <Button 
+                  onClick={handleCloseDashboard} 
+                  position="absolute" 
+                  top={4} 
+                  left={4}
+                  variant="outline"
+                >
+                  ← Back
+                </Button>
+                <IntegratedDashboard
+                  key="dashboard"
+                />
+              </Box>
+            )}
+          </AnimatePresence>
+        </Box>
+        
+        {/* Footer - shown on all screens except chat and dashboard */}
+        {screen !== 'chat' && screen !== 'avatar-chat' && screen !== 'dashboard' && (
+          <Footer />
+        )}
       </Box>
 
       {/* Login gate — shown before professional dashboard is revealed */}

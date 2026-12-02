@@ -1,12 +1,12 @@
 export type ListenerMood = 'idle' | 'listening' | 'thinking' | 'speaking' | 'caring'
 
-/** The cartoon companion, "Ihumure". `mouth` (0 to 1) opens the mouth while speaking. */
+/** The cartoon companion, "Amina". `mouth` (0 to 1) opens the mouth while speaking. */
 export default function Listener({ mood = 'idle', mouth = 0, className = '' }: { mood?: ListenerMood; mouth?: number; className?: string }) {
   const look = mood === 'thinking' ? { x: 4, y: -4 } : { x: 0, y: 0 }
   const tilt = mood === 'listening' ? -4 : mood === 'caring' ? 4 : 0
   const brow = mood === 'caring' ? 5 : 0
   return (
-    <svg viewBox="0 0 320 340" className={className} role="img" aria-label={`Ihumure, the cartoon AI listener, ${mood}`}>
+    <svg viewBox="0 0 320 340" className={className} role="img" aria-label={`Amina, the cartoon AI listener, ${mood}`}>
       <circle cx="160" cy="165" r="145" fill="#d5e6dd" />
       <path d="M45 235c30-40 40-95 22-150" stroke="#8fb8a5" strokeWidth="6" fill="none" strokeLinecap="round" />
       {[[70, 105, -35], [80, 140, 30], [72, 172, -30], [66, 205, 30]].map(([x, y, r]) => (

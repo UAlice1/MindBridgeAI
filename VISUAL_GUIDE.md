@@ -1,546 +1,494 @@
-# 🎨 YourVoice Backend - Visual Guide
+# 👀 Visual Guide - What You'll See
 
-## 🗺️ Quick Navigation Map
+## 🎨 Complete User Experience Walkthrough
+
+---
+
+## 1️⃣ Login Screen
 
 ```
-📂 MindBridgeAI Project
-│
-├─ 🚀 GETTING STARTED
-│  │
-│  ├─ Windows Users? → Double-click start.bat
-│  ├─ Need quick start? → Read QUICK_START_README.md
-│  └─ Want full guide? → Read START_HERE_BACKEND.md
-│
-├─ 📚 DOCUMENTATION
-│  │
-│  ├─ Setup help? → SETUP_AND_RUN.md
-│  ├─ API details? → API_DOCUMENTATION.md
-│  ├─ Testing guide? → TESTING_GUIDE.md
-│  ├─ Architecture? → ARCHITECTURE.md
-│  ├─ Overview? → BACKEND_COMPLETE.md
-│  └─ Summary? → IMPLEMENTATION_SUMMARY.md
-│
-├─ 💻 BACKEND CODE
-│  │
-│  ├─ server/index.ts → Main server
-│  ├─ server/routes/ → API endpoints
-│  ├─ server/lib/ → Database client
-│  └─ server/middleware/ → Error handling
-│
-├─ 🧪 TESTING
-│  │
-│  ├─ server/test-endpoints.http → API tests
-│  ├─ server/seed.ts → Test data
-│  └─ npm run db:studio → Database viewer
-│
-└─ ⚙️ CONFIGURATION
-   │
-   ├─ .env → Environment variables
-   ├─ package.json → Dependencies
-   ├─ prisma/schema.prisma → Database schema
-   └─ tsconfig.server.json → TypeScript config
+╔═══════════════════════════════════════════════════╗
+║                                                   ║
+║            🧠 YourVoice AI                       ║
+║         Mental Health Support Platform            ║
+║                                                   ║
+║   ┌─────────────────────────────────────┐       ║
+║   │  Enter Your Anonymous Hash          │       ║
+║   │  [YV-TEST001_________________]      │       ║
+║   │                                     │       ║
+║   │  [Start Anonymous Session]          │       ║
+║   │  [View Your History]                │       ║
+║   └─────────────────────────────────────┘       ║
+║                                                   ║
+║   ℹ️  Your privacy is protected.                 ║
+║      Use your unique hash to access your data.   ║
+║                                                   ║
+╚═══════════════════════════════════════════════════╝
+```
+
+**What to do:**
+- Enter: `YV-TEST001` (or TEST002, TEST003)
+- Click "Start Anonymous Session" to begin
+- Or click "View Your History" to see past data
+
+---
+
+## 2️⃣ Main Dashboard (After Login)
+
+```
+╔═══════════════════════════════════════════════════╗
+║  ← Back                      YV-TEST001    Logout ║
+╠═══════════════════════════════════════════════════╣
+║                                                   ║
+║   Welcome back, YV-TEST001! 👋                   ║
+║                                                   ║
+║   What would you like to do today?               ║
+║                                                   ║
+║   ┌─────────────────────────────────┐           ║
+║   │  💬 Start Chat                  │           ║
+║   │  Talk to our AI therapist       │           ║
+║   └─────────────────────────────────┘           ║
+║                                                   ║
+║   ┌─────────────────────────────────┐           ║
+║   │  📋 View Your History           │           ║
+║   │  See past conversations         │           ║
+║   └─────────────────────────────────┘           ║
+║                                                   ║
+║   ┌─────────────────────────────────┐           ║
+║   │  🚨 Report an Issue             │           ║
+║   │  File a confidential report     │           ║
+║   └─────────────────────────────────┘           ║
+║                                                   ║
+╚═══════════════════════════════════════════════════╝
 ```
 
 ---
 
-## 🔄 Development Workflow
+## 3️⃣ Chat Screen (Without API Key)
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                   DEVELOPMENT CYCLE                      │
-└─────────────────────────────────────────────────────────┘
+╔═══════════════════════════════════════════════════╗
+║  ← End Chat        AI Therapist       YV-TEST001  ║
+╠═══════════════════════════════════════════════════╣
+║  [🟢 Connected to Backend] [🟠 AI Fallback Mode]  ║
+║  [🔵 1 messages]                   [💾 Saving...] ║
+╠═══════════════════════════════════════════════════╣
+║                                                   ║
+║   🤖 Dr. Sarah                      Just now      ║
+║   ┌─────────────────────────────────────┐       ║
+║   │ Hello! I'm Dr. Sarah, your AI       │       ║
+║   │ therapist. I'm here to provide a    │       ║
+║   │ safe, confidential space where you  │       ║
+║   │ can share your thoughts and         │       ║
+║   │ feelings. How are you feeling       │       ║
+║   │ today?                              │       ║
+║   └─────────────────────────────────────┘       ║
+║                                                   ║
+║                                                   ║
+║                                                   ║
+║                                                   ║
+║                                                   ║
+║                                                   ║
+╠═══════════════════════════════════════════════════╣
+║  Type your message...                      [Send] ║
+╚═══════════════════════════════════════════════════╝
+```
 
-1. START
-   │
-   ├─> npm install
-   │   └─> Installs all packages
-   │
-   ├─> npm run db:generate
-   │   └─> Creates Prisma client
-   │
-   ├─> npm run db:push
-   │   └─> Syncs database schema
-   │
-   └─> npm run db:seed (optional)
-       └─> Adds test data
+**Status Badge Colors:**
+- 🟢 Green = Backend connected
+- 🟠 Orange = Fallback mode (smart responses)
+- 🔵 Blue = Message count
 
-2. DEVELOP
-   │
-   ├─> npm run dev:backend
-   │   └─> Starts server on port 3001
-   │
-   ├─> Edit code in server/
-   │   └─> Auto-reloads with tsx watch
-   │
-   └─> Test with server/test-endpoints.http
-       └─> Click "Send Request" in VS Code
+---
 
-3. TEST
-   │
-   ├─> Test health endpoint
-   │   └─> http://localhost:3001/health
-   │
-   ├─> Try API endpoints
-   │   └─> Use REST Client or curl
-   │
-   └─> View database
-       └─> npm run db:studio
+## 4️⃣ Chat Screen (With API Key Added)
 
-4. INTEGRATE
-   │
-   ├─> Update frontend API calls
-   │   └─> Point to http://localhost:3001/api
-   │
-   ├─> Test CORS
-   │   └─> Verify FRONTEND_URL in .env
-   │
-   └─> Test full flow
-       └─> Frontend ↔ Backend ↔ Database
+```
+╔═══════════════════════════════════════════════════╗
+║  ← End Chat        AI Therapist       YV-TEST001  ║
+╠═══════════════════════════════════════════════════╣
+║  [🟢 Connected to Backend] [🟣 AI Therapist Active]║
+║  [🔵 3 messages]                                  ║
+╠═══════════════════════════════════════════════════╣
+║                                                   ║
+║   👤 You                           10:30 AM       ║
+║   ┌─────────────────────────────────────┐       ║
+║   │ I'm feeling stressed about exams    │ ◄─ User ║
+║   └─────────────────────────────────────┘       ║
+║                                                   ║
+║   🤖 Dr. Sarah                     10:30 AM       ║
+║   ┌─────────────────────────────────────┐       ║
+║   │ I hear that you're feeling stressed │       ║
+║   │ about your exams, and that's        │       ║
+║   │ completely understandable. Many     │ ◄─ AI  ║
+║   │ students experience this. Can you   │       ║
+║   │ tell me more about what's weighing  │       ║
+║   │ on your mind?                       │       ║
+║   └─────────────────────────────────────┘       ║
+║                                                   ║
+╠═══════════════════════════════════════════════════╣
+║  Type your message...                      [Send] ║
+╚═══════════════════════════════════════════════════╝
+```
 
-5. DEPLOY
-   │
-   ├─> npm run build:backend
-   │   └─> Compiles TypeScript
-   │
-   ├─> Set production env vars
-   │   └─> DATABASE_URL, JWT_SECRET, etc.
-   │
-   └─> npm run start:backend
-       └─> Runs production server
+**Notice:**
+- 🟣 Purple badge = Real AI active!
+- Natural, context-aware responses
+- Conversation flows like talking to real person
+
+---
+
+## 5️⃣ Crisis Alert
+
+```
+╔═══════════════════════════════════════════════════╗
+║  ← End Chat        AI Therapist       YV-TEST001  ║
+╠═══════════════════════════════════════════════════╣
+║  ⚠️  CRISIS DETECTED - IMMEDIATE HELP AVAILABLE   ║
+║  ┌─────────────────────────────────────────────┐ ║
+║  │  🚨 If you're in immediate danger, please   │ ║
+║  │     call these numbers NOW:                 │ ║
+║  │                                             │ ║
+║  │  📞 Emergency Services: 112                 │ ║
+║  │  📞 GBV Hotline: 3512                       │ ║
+║  │  📞 Caraes Ndera (24/7): +250 788 386 200  │ ║
+║  │  📞 Isange One Stop: +250 788 386 200      │ ║
+║  │                                             │ ║
+║  │                           [I'm Safe Now]    │ ║
+║  └─────────────────────────────────────────────┘ ║
+╠═══════════════════════════════════════════════════╣
+║                                                   ║
+║   👤 You                           10:35 AM       ║
+║   ┌─────────────────────────────────────┐       ║
+║   │ I want to hurt myself               │       ║
+║   └─────────────────────────────────────┘       ║
+║                                                   ║
+║   🤖 Dr. Sarah                     10:35 AM       ║
+║   ┌─────────────────────────────────────┐       ║
+║   │ ⚠️ URGENT: I'm very concerned about │       ║
+║   │ your safety. What you've said       │       ║
+║   │ indicates you may be in danger. I am│       ║
+║   │ legally required to report this to  │       ║
+║   │ ensure you get immediate help.      │       ║
+║   │                                     │       ║
+║   │ 🚨 I am creating an urgent report   │       ║
+║   │ now.                                │       ║
+║   │                                     │       ║
+║   │ 📞 PLEASE CALL IMMEDIATELY:         │       ║
+║   │ • Emergency: 112                    │       ║
+║   │ • Caraes Ndera (24/7):              │       ║
+║   │   +250 788 386 200                  │       ║
+║   │                                     │       ║
+║   │ ✅ REPORT CREATED: RPT-20261201-001 │       ║
+║   │ This report has been sent to trained│       ║
+║   │ professionals who will review it    │       ║
+║   │ urgently.                           │       ║
+║   │                                     │       ║
+║   │ 🫂 You are not alone. Your life     │       ║
+║   │ matters. Help is on the way.        │       ║
+║   └─────────────────────────────────────┘       ║
+║                                                   ║
+╠═══════════════════════════════════════════════════╣
+║  Type your message...                      [Send] ║
+╚═══════════════════════════════════════════════════╝
+```
+
+**What happens:**
+1. User mentions suicide/self-harm
+2. Crisis alert shows at top (orange banner)
+3. AI automatically creates urgent report
+4. Emergency resources displayed
+5. Report ID shown (RPT-20261201-001)
+6. Professional will review urgently
+
+---
+
+## 6️⃣ GBV Case (Permission Request)
+
+```
+╔═══════════════════════════════════════════════════╗
+║  ← End Chat        AI Therapist       YV-TEST001  ║
+╠═══════════════════════════════════════════════════╣
+║  ⚠️  CREATE CONFIDENTIAL REPORT?                  ║
+║  ┌─────────────────────────────────────────────┐ ║
+║  │  This will send your case to trained        │ ║
+║  │  professionals who can help. Your identity  │ ║
+║  │  remains private.                           │ ║
+║  │                                             │ ║
+║  │  [Yes, Create Report]  [No, Continue Chat]  │ ║
+║  └─────────────────────────────────────────────┘ ║
+╠═══════════════════════════════════════════════════╣
+║                                                   ║
+║   👤 You                           10:40 AM       ║
+║   ┌─────────────────────────────────────┐       ║
+║   │ Someone at home keeps hitting me    │       ║
+║   └─────────────────────────────────────┘       ║
+║                                                   ║
+║   🤖 Dr. Sarah                     10:40 AM       ║
+║   ┌─────────────────────────────────────┐       ║
+║   │ I'm so sorry you're experiencing    │       ║
+║   │ this. What you've shared is very    │       ║
+║   │ serious.                            │       ║
+║   │                                     │       ║
+║   │ 📞 You can call:                    │       ║
+║   │ • GBV Hotline: 3512                 │       ║
+║   │ • Isange One Stop Center:           │       ║
+║   │   +250 788 386 200                  │       ║
+║   │                                     │       ║
+║   │ Would you like me to create a       │       ║
+║   │ confidential report so trained      │       ║
+║   │ professionals can support you?      │       ║
+║   └─────────────────────────────────────┘       ║
+║                                                   ║
+╠═══════════════════════════════════════════════════╣
+║  Type your message...                      [Send] ║
+╚═══════════════════════════════════════════════════╝
+```
+
+**What happens:**
+1. User mentions abuse/violence
+2. Yellow prompt appears at top
+3. AI asks permission to create report
+4. User can choose Yes or No
+5. If Yes → Report created
+6. If No → Continue normal conversation
+
+---
+
+## 7️⃣ Report Created Confirmation
+
+```
+╔═══════════════════════════════════════════════════╗
+║  ← End Chat        AI Therapist       YV-TEST001  ║
+╠═══════════════════════════════════════════════════╣
+║  [🟢 Connected to Backend] [🟣 AI Therapist Active]║
+║  [🔵 5 messages]                                  ║
+╠═══════════════════════════════════════════════════╣
+║                                                   ║
+║   🤖 Dr. Sarah                     10:41 AM       ║
+║   ┌─────────────────────────────────────┐       ║
+║   │ ✅ Report Created                   │       ║
+║   │                                     │       ║
+║   │ Report ID: RPT-20261201-002         │       ║
+║   │                                     │       ║
+║   │ I've created a confidential report  │       ║
+║   │ and sent it to trained professionals│       ║
+║   │ who can help you. They will review  │       ║
+║   │ it and may reach out if needed.     │       ║
+║   │                                     │       ║
+║   │ 🤝 You are not alone.               │       ║
+║   └─────────────────────────────────────┘       ║
+║                                                   ║
+╠═══════════════════════════════════════════════════╣
+║  Type your message...                      [Send] ║
+╚═══════════════════════════════════════════════════╝
+```
+
+**Toast Notification (top-right):**
+```
+┌────────────────────────────────┐
+│  ✅ Report Created             │
+│  Report RPT-20261201-002 has   │
+│  been sent to professionals    │
+└────────────────────────────────┘
 ```
 
 ---
 
-## 📊 Data Flow Visualization
-
-### Creating a Report
+## 8️⃣ User History Screen
 
 ```
-USER ACTION                 FRONTEND                BACKEND                 DATABASE
-    │                          │                      │                        │
-    │ 1. Fill form            │                      │                        │
-    │ ─────────────────────>  │                      │                        │
-    │                          │                      │                        │
-    │                          │ 2. POST /api/reports │                        │
-    │                          │ ──────────────────> │                        │
-    │                          │                      │                        │
-    │                          │                      │ 3. Validate input      │
-    │                          │                      │    (Zod)              │
-    │                          │                      │                        │
-    │                          │                      │ 4. Generate RPT-ID    │
-    │                          │                      │                        │
-    │                          │                      │ 5. INSERT report       │
-    │                          │                      │ ────────────────────> │
-    │                          │                      │                        │
-    │                          │                      │ 6. Return record       │
-    │                          │                      │ <──────────────────── │
-    │                          │                      │                        │
-    │                          │ 7. Response (201)    │                        │
-    │                          │ <──────────────────  │                        │
-    │                          │                      │                        │
-    │ 8. Show success          │                      │                        │
-    │ <─────────────────────  │                      │                        │
-    │                          │                      │                        │
-    ▼                          ▼                      ▼                        ▼
-```
-
-### Professional Login
-
-```
-USER ACTION                 FRONTEND                BACKEND                 DATABASE
-    │                          │                      │                        │
-    │ 1. Enter credentials    │                      │                        │
-    │ ─────────────────────>  │                      │                        │
-    │                          │                      │                        │
-    │                          │ 2. POST /api/        │                        │
-    │                          │    professionals/    │                        │
-    │                          │    login             │                        │
-    │                          │ ──────────────────> │                        │
-    │                          │                      │                        │
-    │                          │                      │ 3. Validate email      │
-    │                          │                      │    (Zod)              │
-    │                          │                      │                        │
-    │                          │                      │ 4. Find professional   │
-    │                          │                      │ ────────────────────> │
-    │                          │                      │ <──────────────────── │
-    │                          │                      │                        │
-    │                          │                      │ 5. Verify password     │
-    │                          │                      │    (bcrypt.compare)   │
-    │                          │                      │                        │
-    │                          │                      │ 6. Generate JWT        │
-    │                          │                      │    (7-day expiry)     │
-    │                          │                      │                        │
-    │                          │ 7. Response (200)    │                        │
-    │                          │    { token, user }   │                        │
-    │                          │ <──────────────────  │                        │
-    │                          │                      │                        │
-    │ 8. Store token           │                      │                        │
-    │ 9. Navigate to dashboard │                      │                        │
-    │ <─────────────────────  │                      │                        │
-    │                          │                      │                        │
-    ▼                          ▼                      ▼                        ▼
+╔═══════════════════════════════════════════════════╗
+║  ← Back              Your History    YV-TEST001   ║
+╠═══════════════════════════════════════════════════╣
+║                                                   ║
+║   📊 Your Activity Summary                       ║
+║   ┌─────────────────────────────────────────┐   ║
+║   │  💬 Conversations: 2                    │   ║
+║   │  📋 Reports: 2                          │   ║
+║   │  📅 Member since: Nov 25, 2026          │   ║
+║   └─────────────────────────────────────────┘   ║
+║                                                   ║
+║   📝 Recent Conversations                        ║
+║   ┌─────────────────────────────────────────┐   ║
+║   │  💬 Feeling stressed and overwhelmed    │   ║
+║   │     Nov 28, 2026 • 5 messages           │   ║
+║   │     Status: Completed                   │   ║
+║   └─────────────────────────────────────────┘   ║
+║                                                   ║
+║   ┌─────────────────────────────────────────┐   ║
+║   │  💬 Having trouble sleeping             │   ║
+║   │     Nov 25, 2026 • 3 messages           │   ║
+║   │     Status: Completed                   │   ║
+║   └─────────────────────────────────────────┘   ║
+║                                                   ║
+║   📋 Your Reports                                ║
+║   ┌─────────────────────────────────────────┐   ║
+║   │  🚨 RPT-20261128-001                    │   ║
+║   │     Type: CRISIS                        │   ║
+║   │     Status: Assigned to Dr. Sarah       │   ║
+║   │     Risk: URGENT                        │   ║
+║   └─────────────────────────────────────────┘   ║
+║                                                   ║
+║   ┌─────────────────────────────────────────┐   ║
+║   │  ⚠️ RPT-20261125-001                    │   ║
+║   │     Type: GBV                           │   ║
+║   │     Status: Under Review                │   ║
+║   │     Risk: HIGH                          │   ║
+║   └─────────────────────────────────────────┘   ║
+║                                                   ║
+║   🗑️ Manage Your Data                           ║
+║   [Delete All My Data]                           ║
+║                                                   ║
+╚═══════════════════════════════════════════════════╝
 ```
 
 ---
 
-## 🗂️ Database Schema Visual
+## 9️⃣ Professional Dashboard
 
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│                     DATABASE STRUCTURE                            │
-└──────────────────────────────────────────────────────────────────┘
-
-USERS                           CONVERSATIONS
-┌─────────────────┐            ┌─────────────────┐
-│ • id            │───────┐    │ • id            │
-│ • anonymousHash │       │    │ • userId        │◄───┐
-│ • createdAt     │       │    │ • mode          │    │
-│ • lastActive    │       │    │ • language      │    │
-└─────────────────┘       │    │ • startedAt     │    │
-                          │    │ • endedAt       │    │
-                          │    │ • summary       │    │
-PROFESSIONALS             │    └────────┬────────┘    │
-┌─────────────────┐       │             │             │
-│ • id            │       │    MESSAGES │             │
-│ • email         │       │    ┌────────┴────────┐   │
-│ • passwordHash  │       │    │ • id            │   │
-│ • name          │       │    │ • conversationId│   │
-│ • role          │       │    │ • role          │   │
-│ • organization  │       │    │ • content       │   │
-│ • isActive      │       │    │ • emotion       │   │
-└────────┬────────┘       │    │ • timestamp     │   │
-         │                │    └─────────────────┘   │
-         │                │                           │
-         │                │    REPORTS                │
-         │                │    ┌─────────────────┐   │
-         │                └───►│ • id            │   │
-         │                     │ • reportId      │   │
-         │                     │ • userId        │───┘
-         │                     │ • caseType      │
-         │                     │ • riskLevel     │
-         │                     │ • description   │
-         │                     │ • status        │
-         └────────────────────►│ • assignedTo    │
-                               │ • contactInfo   │
-                               └────────┬────────┘
-                                        │
-                               REFERRALS│
-                               ┌────────┴────────┐
-                               │ • id            │
-                               │ • reportId      │
-                               │ • ngoId         │
-                               │ • ngoName       │
-                               │ • status        │
-                               │ • notes         │
-                               └─────────────────┘
-
-SESSION_LOGS
-┌─────────────────┐
-│ • id            │
-│ • userId        │
-│ • sessionType   │
-│ • crisisDetected│
-│ • emotionTags   │
-│ • duration      │
-└─────────────────┘
+╔═══════════════════════════════════════════════════╗
+║  Professional Dashboard              Dr. Sarah J.  ║
+╠═══════════════════════════════════════════════════╣
+║                                                   ║
+║   📊 Today's Overview                            ║
+║   ┌───────────┬───────────┬───────────┐         ║
+║   │ 🚨 Urgent │ ⚠️ High    │ 📋 Medium  │         ║
+║   │    3      │    5       │    8       │         ║
+║   └───────────┴───────────┴───────────┘         ║
+║                                                   ║
+║   🚨 URGENT Reports (Need Immediate Attention)   ║
+║   ┌─────────────────────────────────────────┐   ║
+║   │  RPT-20261201-001                       │   ║
+║   │  Type: CRISIS (Suicide risk)            │   ║
+║   │  Status: PENDING                        │   ║
+║   │  Time: 5 minutes ago                    │   ║
+║   │  [View Details]  [Assign to Me]         │   ║
+║   └─────────────────────────────────────────┘   ║
+║                                                   ║
+║   ┌─────────────────────────────────────────┐   ║
+║   │  RPT-20261201-002                       │   ║
+║   │  Type: GBV (Domestic violence)          │   ║
+║   │  Status: PENDING                        │   ║
+║   │  Time: 15 minutes ago                   │   ║
+║   │  [View Details]  [Assign to Me]         │   ║
+║   └─────────────────────────────────────────┘   ║
+║                                                   ║
+║   📋 My Assigned Cases (8)                       ║
+║   [View All]                                     ║
+║                                                   ║
+║   📈 Analytics                                   ║
+║   • Average response time: 12 minutes            ║
+║   • Cases resolved this week: 23                 ║
+║   • Users helped: 45                             ║
+║                                                   ║
+╚═══════════════════════════════════════════════════╝
 ```
 
 ---
 
-## 🎯 API Endpoint Map
+## 🎨 Color Scheme
+
+### **Status Colors**
+- 🟢 **Green** = Success, Connected, Active
+- 🟣 **Purple** = AI Active (Hugging Face working)
+- 🟠 **Orange** = Warning, Fallback Mode
+- 🔴 **Red** = Error, Urgent, Crisis
+- 🔵 **Blue** = Information, Neutral
+- 🟡 **Yellow** = Attention, Pending
+
+### **Risk Levels**
+- 🚨 **Red** = URGENT (life-threatening)
+- ⚠️ **Orange** = HIGH (serious situation)
+- 📋 **Yellow** = MEDIUM (needs attention)
+- ℹ️ **Blue** = LOW (routine)
+
+---
+
+## 📱 Responsive Design
+
+All screens adapt to mobile, tablet, and desktop:
 
 ```
-http://localhost:3001
-│
-├─ /health
-│  └─ GET → Server status
-│
-└─ /api/
-   │
-   ├─ /users
-   │  ├─ POST /users
-   │  ├─ GET /users/:hash
-   │  ├─ POST /users/get-or-create
-   │  └─ PATCH /users/:id/active
-   │
-   ├─ /conversations
-   │  ├─ POST /conversations
-   │  ├─ GET /conversations/:id
-   │  ├─ GET /conversations/user/:userId
-   │  ├─ POST /conversations/:id/messages
-   │  ├─ GET /conversations/:id/messages
-   │  ├─ PATCH /conversations/:id/end
-   │  └─ DELETE /conversations/:id
-   │
-   ├─ /reports
-   │  ├─ POST /reports
-   │  ├─ GET /reports
-   │  ├─ GET /reports/:id
-   │  ├─ GET /reports/code/:reportId
-   │  ├─ PATCH /reports/:id
-   │  ├─ POST /reports/:id/referrals
-   │  ├─ PATCH /reports/referrals/:id
-   │  ├─ GET /reports/stats/overview
-   │  └─ DELETE /reports/:id
-   │
-   ├─ /professionals
-   │  ├─ POST /professionals/register
-   │  ├─ POST /professionals/login
-   │  ├─ GET /professionals
-   │  ├─ GET /professionals/:id
-   │  ├─ PATCH /professionals/:id
-   │  ├─ POST /professionals/:id/change-password
-   │  └─ DELETE /professionals/:id
-   │
-   └─ /analytics
-      ├─ POST /analytics/sessions
-      ├─ PATCH /analytics/sessions/:id/end
-      ├─ GET /analytics/sessions
-      ├─ GET /analytics/dashboard/stats
-      ├─ GET /analytics/emotions/trends
-      ├─ GET /analytics/languages/usage
-      └─ GET /analytics/crisis/timeline
+Mobile (< 768px):
+┌─────────────┐
+│   Single    │
+│   Column    │
+│   Layout    │
+└─────────────┘
+
+Tablet (768px - 1024px):
+┌─────────────────────┐
+│   Two Column        │
+│   Layout            │
+└─────────────────────┘
+
+Desktop (> 1024px):
+┌─────────────────────────────────┐
+│   Wide Layout with Sidebars     │
+└─────────────────────────────────┘
 ```
 
 ---
 
-## 🔐 Authentication Flow
+## ✨ Animations
 
+### **Message Sending**
+1. User types message
+2. Message appears instantly (optimistic update)
+3. "Saving..." spinner shows
+4. Checkmark appears when saved
+5. AI response fades in
+
+### **Status Badge Changes**
 ```
-┌─────────────────────────────────────────────────────────┐
-│              AUTHENTICATION PROCESS                      │
-└─────────────────────────────────────────────────────────┘
+[🟠 AI Fallback Mode]
+         ↓
+   (Add API key)
+         ↓
+[🟣 AI Therapist Active]  ← Smooth transition
+```
 
-REGISTRATION                      LOGIN
-     │                              │
-     │ POST /register              │ POST /login
-     ▼                              ▼
-┌─────────┐                    ┌─────────┐
-│ Validate│                    │ Validate│
-│  Input  │                    │  Input  │
-└────┬────┘                    └────┬────┘
-     │                              │
-     ▼                              ▼
-┌─────────┐                    ┌─────────┐
-│  Hash   │                    │  Find   │
-│Password │                    │  User   │
-└────┬────┘                    └────┬────┘
-     │                              │
-     ▼                              ▼
-┌─────────┐                    ┌─────────┐
-│ Create  │                    │ Verify  │
-│  User   │                    │Password │
-└────┬────┘                    └────┬────┘
-     │                              │
-     └──────────┬───────────────────┘
-                │
-                ▼
-         ┌─────────────┐
-         │ Generate JWT│
-         │  (7 days)   │
-         └──────┬──────┘
-                │
-                ▼
-         ┌─────────────┐
-         │   Return    │
-         │ Token + User│
-         └─────────────┘
-
-AUTHENTICATED REQUESTS
-     │
-     ▼
-┌──────────────────┐
-│ Include token in │
-│  Authorization   │
-│    header        │
-└────────┬─────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Verify JWT      │
-│ (future feature)│
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Process Request │
-└─────────────────┘
+### **Crisis Alert**
+```
+⚠️  Slides down from top
+    Red border pulses
+    Attention-grabbing
 ```
 
 ---
 
-## 📱 Testing Visual Guide
+## 🎯 Key Visual Differences
 
+### **Fallback Mode vs AI Active**
+
+**Fallback Mode:**
 ```
-┌─────────────────────────────────────────────────────────┐
-│                   TESTING METHODS                        │
-└─────────────────────────────────────────────────────────┘
+[🟠 AI Fallback Mode]
+└─ Smart pre-programmed responses
+└─ Based on emotion keywords
+└─ Still fully functional
+```
 
-METHOD 1: REST Client (VS Code)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Install REST Client extension
-2. Open: server/test-endpoints.http
-3. Click "Send Request"
-4. View response below
-
-METHOD 2: curl (Command Line)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-curl http://localhost:3001/health
-curl -X POST http://localhost:3001/api/users \
-  -H "Content-Type: application/json" \
-  -d '{"anonymousHash":"YV-TEST"}'
-
-METHOD 3: Postman/Thunder Client
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Import API_DOCUMENTATION.md
-2. Configure base URL
-3. Send requests
-4. View responses
-
-METHOD 4: Browser
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Navigate to:
-- http://localhost:3001/health
-- http://localhost:3001/api/reports
-(GET requests only)
-
-METHOD 5: Prisma Studio
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-npm run db:studio
-→ Opens http://localhost:5555
-→ Visual database browser
-→ Edit data directly
+**AI Active:**
+```
+[🟣 AI Therapist Active]
+└─ Real AI-generated responses
+└─ Context-aware
+└─ Natural conversations
 ```
 
 ---
 
-## 🚦 Status Indicators
+## 🎉 Summary
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                 SYSTEM STATUS GUIDE                      │
-└─────────────────────────────────────────────────────────┘
+The UI is designed to be:
+- ✅ **Clear** - Easy to understand
+- ✅ **Safe** - Crisis alerts prominent
+- ✅ **Professional** - Trustworthy design
+- ✅ **Private** - Anonymous throughout
+- ✅ **Informative** - Status badges visible
+- ✅ **Responsive** - Works on all devices
 
-✅ GREEN - Working perfectly
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Server returns 200 OK
-• Database connected
-• All endpoints responding
-• No errors in console
-
-⚠️  YELLOW - Needs attention
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Slow response times
-• Warning messages
-• Non-critical errors
-• Missing optional data
-
-❌ RED - Not working
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Server won't start
-• Database connection failed
-• 500 errors
-• Cannot access endpoints
-
-🔄 BLUE - In progress
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Installing dependencies
-• Building project
-• Running migrations
-• Seeding database
-```
-
----
-
-## 🎓 Learning Path Visual
-
-```
-┌─────────────────────────────────────────────────────────┐
-│              RECOMMENDED LEARNING ORDER                  │
-└─────────────────────────────────────────────────────────┘
-
-BEGINNER PATH
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Day 1: Setup & Basics
-├─ 1. Read QUICK_START_README.md (5 min)
-├─ 2. Run start.bat
-├─ 3. Test /health endpoint
-└─ 4. Try 3-5 simple API calls
-
-Day 2: Understanding
-├─ 5. Read BACKEND_COMPLETE.md (20 min)
-├─ 6. Explore server/test-endpoints.http
-├─ 7. Run npm run db:studio
-└─ 8. View database tables
-
-Day 3: Integration
-├─ 9. Read API_DOCUMENTATION.md
-├─ 10. Update frontend API calls
-├─ 11. Test CORS settings
-└─ 12. Test full user flow
-
-DEVELOPER PATH
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Phase 1: Architecture (1 hour)
-├─ 1. Read ARCHITECTURE.md
-├─ 2. Review database schema
-├─ 3. Study API module structure
-└─ 4. Understand data flow
-
-Phase 2: Implementation (2 hours)
-├─ 5. Read all route files
-├─ 6. Study error handling
-├─ 7. Review validation schemas
-└─ 8. Understand auth flow
-
-Phase 3: Testing (1 hour)
-├─ 9. Read TESTING_GUIDE.md
-├─ 10. Run all test endpoints
-├─ 11. Test error cases
-└─ 12. Verify edge cases
-
-Phase 4: Deployment (varies)
-├─ 13. Build production version
-├─ 14. Configure environment
-├─ 15. Deploy to platform
-└─ 16. Test production setup
-```
-
----
-
-## 🎨 Color-Coded File Guide
-
-```
-📂 Project Files
-│
-├─ 🟢 GREEN - Start here first
-│  ├─ START_HERE_BACKEND.md
-│  ├─ QUICK_START_README.md
-│  └─ start.bat
-│
-├─ 🔵 BLUE - Core documentation
-│  ├─ BACKEND_COMPLETE.md
-│  ├─ SETUP_AND_RUN.md
-│  └─ API_DOCUMENTATION.md
-│
-├─ 🟡 YELLOW - Reference material
-│  ├─ TESTING_GUIDE.md
-│  ├─ README_BACKEND.md
-│  ├─ ARCHITECTURE.md
-│  └─ IMPLEMENTATION_SUMMARY.md
-│
-├─ 🟣 PURPLE - Code files
-│  ├─ server/index.ts
-│  ├─ server/routes/*.ts
-│  └─ server/middleware/*.ts
-│
-└─ 🟠 ORANGE - Configuration
-   ├─ .env
-   ├─ package.json
-   ├─ prisma/schema.prisma
-   └─ tsconfig.server.json
-```
-
----
-
-**Visual guide complete! Use this for quick reference.** 🎨
+**Everything is ready to test!** 🚀

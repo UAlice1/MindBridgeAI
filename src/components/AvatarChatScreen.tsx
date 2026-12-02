@@ -159,7 +159,13 @@ export default function AvatarChatScreen({
     const recognition = new SpeechRecognitionAPI()
     recognition.continuous = false
     recognition.interimResults = true
-    recognition.lang = language === 'rw' ? 'rw-RW' : 'en-US'
+    // Note: Most browsers don't support 'rw-RW', so we use 'en-US' as fallback
+    // The AI will still respond in Kinyarwanda based on the text content
+    recognition.lang = language === 'rw' ? 'en-US' : 'en-US'
+    
+    if (language === 'rw') {
+      console.log('Kinyarwanda mode: Using English speech recognition, AI will respond in Kinyarwanda')
+    }
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
       let final = ''
@@ -222,9 +228,10 @@ export default function AvatarChatScreen({
       const detectedEmotion = detectedEmotionTag as EmotionTag
 
       // Crisis detection
+      // Crisis detection - Only show alert for HIGH severity or abuse
+      // Medium severity (hopelessness, "want to die") gets empathy first
       if (
-        detectedEmotion === 'crisis' ||
-        detectedEmotion === 'hopelessness' ||
+        (detectedEmotion === 'crisis' && severity === 'high') ||
         detectedEmotion === 'abuse'
       ) {
         setShowCrisis(true)

@@ -8,12 +8,33 @@ const quickExit = () => window.location.replace('https://www.google.com')
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2 text-xl font-extrabold text-pine">
-      <svg viewBox="0 0 32 32" className="size-8" aria-hidden="true">
-        <path d="M16 3C8 3 3 8 3 14.500S8 26 15 26l7 4-1-5c5-2 8-6 8-10.500C29 8 24 3 16 3z" fill="#1c5044" />
-        <path d="M16 20.500c-9-5.500-5-11.500 0-7.500 5-4 9 2 0 7.500z" fill="#f4bb4a" />
+    <Link to="/" className="flex items-center gap-3">
+      {/* Icon: Head with heart + supporting hand */}
+      <svg viewBox="0 0 120 120" className="size-12 shrink-0" aria-hidden="true">
+        <g>
+          {/* Head shape */}
+          <path 
+            d="M 40,25 Q 35,20 35,30 L 35,70 Q 35,85 45,92 L 60,98 L 70,92 Q 80,85 80,70 L 80,30 Q 80,20 75,25 Q 70,30 60,30 Q 50,30 40,25 Z" 
+            fill="#0D5F4E"
+          />
+          {/* Heart symbol (white cutout) */}
+          <path 
+            d="M 52,50 C 52,46 54,44 56,44 C 58,44 60,46 60,50 C 60,46 62,44 64,44 C 66,44 68,46 68,50 C 68,58 60,66 60,66 C 60,66 52,58 52,50 Z" 
+            fill="white"
+          />
+          {/* Supporting hand */}
+          <path 
+            d="M 30,85 Q 25,82 25,90 L 35,97 L 70,97 L 78,93 L 82,97 L 35,105 Q 28,100 30,85 Z" 
+            fill="#F4B942"
+          />
+        </g>
       </svg>
-      <span className="max-[400px]:text-base">YourVoice</span>
+      
+      {/* Text logo */}
+      <div className="flex flex-col">
+        <span className="text-2xl font-bold text-pine">YVoice</span>
+        <span className="text-xs font-medium text-pine">Be Heard. Get Support. Live Better.</span>
+      </div>
     </Link>
   )
 }
@@ -30,7 +51,7 @@ function PreviewBar() {
 function LangSwitch() {
   const { lang, setLang } = useApp()
   return (
-    <div className="flex rounded-full border border-line bg-white p-0.5 text-sm font-bold" role="group" aria-label="Language">
+    <div className="flex rounded-full bg-white p-0.5 text-sm font-bold shadow-md" role="group" aria-label="Language">
       {(['en', 'rw'] as const).map(l => (
         <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)} className={`rounded-full px-3 py-2 ${lang === l ? 'bg-pine text-white' : 'text-soft'}`}>
           {l.toUpperCase()}
@@ -43,10 +64,23 @@ function LangSwitch() {
 function SafetyButtons() {
   const { t, openHelp } = useApp()
   return (
-    <>
-      <button className="btn-danger px-3 sm:px-4" onClick={openHelp}><FiPhone aria-hidden /><span className="max-sm:sr-only">{t('Urgent help', 'Ubutabazi')}</span></button>
-      <button className="btn-line px-3 sm:px-4" onClick={quickExit} title={t('Leave this site now', 'Va kuri uru rubuga')}><FiLogOut aria-hidden /><span className="max-sm:sr-only">{t('Quick exit', 'Sohoka vuba')}</span></button>
-    </>
+    <div className="flex items-center gap-2">
+      <button 
+        className="flex items-center gap-2 rounded-lg bg-rose px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-rose/90" 
+        onClick={openHelp}
+      >
+        <FiPhone aria-hidden className="size-4" />
+        <span className="max-sm:sr-only">{t('Urgent help', 'Ubutabazi')}</span>
+      </button>
+      <button 
+        className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-soft shadow-md transition-colors hover:text-pine" 
+        onClick={quickExit} 
+        title={t('Leave this site now', 'Va kuri uru rubuga')}
+      >
+        <FiLogOut aria-hidden className="size-4" />
+        <span className="max-sm:sr-only">{t('Quick exit', 'Sohoka vuba')}</span>
+      </button>
+    </div>
   )
 }
 
@@ -82,13 +116,14 @@ export function PublicLayout() {
   const { t } = useApp()
   return (
     <div className="flex min-h-dvh flex-col">
-      <PreviewBar />
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-        <Logo />
-        <div className="flex items-center gap-2"><LangSwitch /><SafetyButtons /></div>
+      <header className="bg-white shadow-sm">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4">
+          <Logo />
+          <LangSwitch />
+        </div>
       </header>
       <main className="flex-1"><Outlet /></main>
-      <footer className="mt-16 border-t border-line">
+      <footer className="mt-16 bg-white shadow-lg">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-4 py-8 text-soft">
           <p className="max-w-md">{t('YourVoice supports, and does not replace, professional care.', 'YourVoice yunganira inzobere, ntizisimbura.')}</p>
           <nav className="flex flex-wrap gap-5 font-bold">
@@ -104,25 +139,65 @@ export function PublicLayout() {
 type Item = [to: string, label: string, icon: ReactNode]
 
 function Shell({ items, end, foot, safety }: { items: Item[]; end: string; foot: ReactNode; safety: boolean }) {
-  const { t } = useApp()
+  const { t, alias } = useApp()
   return (
-    <div className="flex min-h-dvh flex-col">
-      <PreviewBar />
+    <div className="flex min-h-dvh flex-col bg-white">
       <div className="mx-auto flex w-full max-w-7xl flex-1 max-lg:flex-col">
-        <aside className="shrink-0 px-4 pt-4 lg:sticky lg:top-0 lg:flex lg:h-[calc(100dvh-2rem)] lg:w-64 lg:flex-col lg:py-6">
-          <div className="flex items-center justify-between gap-2"><Logo /><div className="flex gap-1 lg:hidden"><LangSwitch />{safety && <SafetyButtons />}</div></div>
-          <nav aria-label={t('Main', 'Ibikubiyemo')} className="mt-4 flex gap-1 overflow-x-auto pb-2 lg:mt-8 lg:flex-col">
+        {/* Sidebar */}
+        <aside className="w-64 shrink-0 border-r border-line bg-white max-lg:w-full lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+          {/* Logo */}
+          <div className="px-6 py-5">
+            <Logo />
+          </div>
+          
+          {/* Navigation */}
+          <nav aria-label={t('Main', 'Ibikubiyemo')} className="p-4 space-y-1">
             {items.map(([to, label, icon]) => (
-              <NavLink key={to} to={to} end={to === end} className={({ isActive }) => `flex min-h-11 shrink-0 items-center gap-3 rounded-2xl px-4 py-2 font-bold ${isActive ? 'bg-pine text-white' : 'text-soft hover:bg-leaf'}`}>
-                {icon}{label}
+              <NavLink 
+                key={to} 
+                to={to} 
+                end={to === end} 
+                className={({ isActive }) => 
+                  `flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
+                    isActive 
+                      ? 'bg-pine text-white' 
+                      : 'text-soft hover:bg-leaf hover:text-ink'
+                  }`
+                }
+              >
+                <span className="text-lg">{icon}</span>
+                <span>{label}</span>
               </NavLink>
             ))}
           </nav>
-          <div className="mt-auto max-lg:hidden">{foot}</div>
+          
+          {/* Bottom section */}
+          <div className="mt-auto p-4">
+            {/* Anonymous ID */}
+            <div className="mb-4 rounded-lg bg-leaf p-3">
+              <p className="text-xs font-medium text-soft">{t('Anonymous as', 'Izina ryihishe')}</p>
+              <p className="mt-1 font-mono text-sm font-semibold text-ink">{alias}</p>
+            </div>
+            
+            {/* Language Switcher */}
+            <div className="space-y-2">
+              <LangSwitch />
+            </div>
+          </div>
         </aside>
-        <div className="min-w-0 flex-1 px-4 pb-12 lg:pl-8">
-          <div className="hidden justify-end gap-2 py-5 lg:flex"><LangSwitch />{safety && <SafetyButtons />}</div>
-          <main className="max-lg:pt-4"><Outlet /></main>
+        
+        {/* Main Content */}
+        <div className="min-w-0 flex-1 bg-white">
+          <div className="px-6 py-4 lg:px-8">
+            {safety && (
+              <div className="flex justify-end">
+                <SafetyButtons />
+              </div>
+            )}
+            <main className="py-6">
+              <Outlet />
+            </main>
+          </div>
         </div>
       </div>
     </div>
@@ -134,11 +209,9 @@ export function AppLayout() {
   const items: Item[] = [
     ['/app', t('Home', 'Ahabanza'), <FiHome key="i" aria-hidden />],
     ['/app/chat', t('AI chat', 'Andikira AI'), <FiMessageCircle key="i" aria-hidden />],
-    ['/app/listen', t('AI listener', 'Vugana na AI'), <FiMic key="i" aria-hidden />],
+    ['/app/listen', t('AI Therapist', 'Vugana na Amina'), <FiMic key="i" aria-hidden />],
     ['/app/support', t('Human support', 'Inzobere'), <FiUsers key="i" aria-hidden />],
-    ['/app/report', t('Report', 'Tanga raporo'), <FiFileText key="i" aria-hidden />],
     ['/app/reports', t('My reports', 'Raporo zanjye'), <FiInbox key="i" aria-hidden />],
-    ['/app/mood', t('My mood', 'Uko niyumva'), <FiActivity key="i" aria-hidden />],
     ['/app/partners', t('Partners', 'Abafatanyabikorwa'), <FiHeart key="i" aria-hidden />],
     ['/app/settings', t('Privacy', 'Ubuzima bwite'), <FiSettings key="i" aria-hidden />],
   ]

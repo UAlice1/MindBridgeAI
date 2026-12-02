@@ -4,6 +4,8 @@ import { FiMic, FiSend, FiSquare, FiVolume2, FiVolumeX } from 'react-icons/fi'
 import Listener, { type ListenerMood } from '../components/Listener'
 import { useApp } from '../lib/context'
 import { replyFor, type Flag } from '../lib/demoReply'
+import { conversationApi, reportApi } from '../../service/api'
+import { smartAI } from '../../service/smartAI'
 
 function Suggestion({ flag }: { flag: Flag }) {
   const { t, openHelp } = useApp()
@@ -23,31 +25,214 @@ function Suggestion({ flag }: { flag: Flag }) {
 interface Msg { me: boolean; text: string; flag?: Flag }
 
 export function Chat() {
-  const { t, lang } = useApp()
+  const { t, lang, alias } = useApp()
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
+  const [conversationId, setConversationId] = useState<string | null>(null)
+  const [conversationHistory, setConversationHistory] = useState<Array<{role: 'user' | 'assistant', content: string}>>([])
   const end = useRef<HTMLDivElement>(null)
   const timer = useRef(0)
+  const initialized = useRef(false)
+  
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }) }, [msgs, busy])
   useEffect(() => () => window.clearTimeout(timer.current), [])
+  
+  // Initialize conversation and add greeting
+  useEffect(() => {
+    if (initialized.current) return
+    initialized.current = true
+    
+    // Debug: Check if API keys are loaded
+    console.log('🔑 Checking API keys...')
+    console.log('GROQ API KEY:', import.meta.env.VITE_GROQ_API_KEY ? '✅ Loaded (' + import.meta.env.VITE_GROQ_API_KEY.substring(0, 10) + '...)' : '❌ MISSING')
+    console.log('HF API KEY:', import.meta.env.VITE_HUGGINGFACE_API_KEY ? '✅ Loaded (' + import.meta.env.VITE_HUGGINGFACE_API_KEY.substring(0, 10) + '...)' : '❌ MISSING')
+    
+    const initConversation = async () => {
+      try {
+        // Create conversation in backend
+        const conversation = await conversationApi.create({
+          userId: alias,
+          mode: 'TEXT',
+          language: lang === 'en' ? 'EN' : 'RW',
+        })
+        setConversationId(conversation.id)
+        
+        // Add AI greeting
+        const greeting = smartAI.getGreeting(lang === 'en' ? 'en' : 'rw')
+        setMsgs([{ me: false, text: greeting }])
+        setConversationHistory([{ role: 'assistant', content: greeting }])
+        
+        // Save greeting to backend
+        await conversationApi.addMessage(conversation.id, {
+          role: 'AI',
+          content: greeting,
+          language: lang === 'en' ? 'EN' : 'RW',
+        })
+      } catch (error) {
+        console.error('Failed to initialize conversation:', error)
+        // Fallback to local mode if backend fails
+        const greeting = t('Hello! I\'m here to support you. How are you feeling today?', 'Muraho! Ndi hano kukugira inkunga. Ese wumva ute uyu munsi?')
+        setMsgs([{ me: false, text: greeting }])
+      }
+    }
+    
+    initConversation()
+  }, [alias, lang, t])
 
-  const send = (raw: string) => {
+  const detectCrisis = (content: string): { flag: Flag; shouldReport: boolean } => {
+    const lower = content.toLowerCase()
+    
+    // Suicide/self-harm - URGENT mandatory reporting
+    const crisisKeywords = ['suicide', 'kill myself', 'end my life', 'want to die', 'hurt myself', 'cut myself', 'overdose']
+    if (crisisKeywords.some(kw => lower.includes(kw))) {
+      return { flag: 'danger', shouldReport: true }
+    }
+    
+    // GBV/Violence - Report automatically for severe cases
+    const violenceKeywords = ['rape', 'raped', 'sexual assault', 'beaten', 'abuse']
+    if (violenceKeywords.some(kw => lower.includes(kw))) {
+      return { flag: 'violence', shouldReport: true }
+    }
+    
+    return { flag: null, shouldReport: false }
+  }
+
+  const send = async (raw: string) => {
     const value = raw.trim()
     if (!value || busy) return
-    const r = replyFor(value, lang, msgs.filter(m => m.me).length)
+    
+    // Add user message
     setMsgs(m => [...m, { me: true, text: value }])
     setText('')
     setBusy(true)
-    timer.current = window.setTimeout(() => {
-      setMsgs(m => [...m, { me: false, ...r }])
+    
+    // Save user message to backend
+    if (conversationId) {
+      try {
+        await conversationApi.addMessage(conversationId, {
+          role: 'USER',
+          content: value,
+          language: lang === 'en' ? 'EN' : 'RW',
+        })
+      } catch (error) {
+        console.error('Failed to save user message:', error)
+      }
+    }
+    
+    // Update conversation history for AI
+    const updatedHistory: Array<{role: 'user' | 'assistant', content: string}> = [
+      ...conversationHistory,
+      { role: 'user', content: value }
+    ]
+    setConversationHistory(updatedHistory)
+    
+    // Check for crisis
+    const { flag, shouldReport } = detectCrisis(value)
+    
+    timer.current = window.setTimeout(async () => {
+      let aiResponse = ''
+      
+      // Handle crisis situations
+      if (shouldReport) {
+        if (flag === 'danger') {
+          aiResponse = t(
+            "⚠️ I'm very concerned about your safety. Please know you're not alone.\n\n🆘 Rwanda Crisis Help:\n• Emergency: 112\n• Caraes Ndera: +250 788 386 200\n• Crisis Line: 3512\n\nI'm creating an urgent report to get you help.",
+            "⚠️ Ndagushaka cyane umutekano wawe. Menya ko utari wenyine.\n\n🆘 Ubufasha bw'ihutirwa mu Rwanda:\n• Ihutirwa: 112\n• Caraes Ndera: +250 788 386 200\n• Telefoni y'ihutirwa: 3512\n\nNdakora raporo y'ihutirwa kugirango ubafashe."
+          )
+          
+          // Create crisis report automatically
+          if (conversationId) {
+            try {
+              const report = await reportApi.create({
+                userId: alias,
+                caseType: 'CRISIS',
+                riskLevel: 'URGENT',
+                description: value,
+                isAnonymous: true,
+                conversationId,
+              })
+              aiResponse += t(
+                `\n\n✅ Report ${report.reportId} created. Professionals are reviewing it now.`,
+                `\n\n✅ Raporo ${report.reportId} yarakozwe. Inzobere zirayisuzuma.'`
+              )
+            } catch (error) {
+              console.error('Failed to create crisis report:', error)
+            }
+          }
+        } else if (flag === 'violence') {
+          aiResponse = t(
+            "⚠️ I'm so sorry this is happening to you. This is serious and you deserve help.\n\n📞 Rwanda GBV Help:\n• GBV Hotline: 3512\n• Isange Center: +250 788 386 200\n• Emergency: 112\n\nI'm creating a report so professionals can support you.",
+            "⚠️ Ndababaje cyane ko ibyo bibagurira. Ibi ni bikomeye kandi ukwiye ubufasha.\n\n📞 Ubufasha bw'ihohoterwa rishingiye ku gitsina mu Rwanda:\n• Telefoni y'ihohoterwa: 3512\n• Ikigo Isange: +250 788 386 200\n• Ihutirwa: 112\n\nNdakora raporo kugirango inzobere zikufashe."
+          )
+          
+          // Create GBV report
+          if (conversationId) {
+            try {
+              const report = await reportApi.create({
+                userId: alias,
+                caseType: 'GBV',
+                riskLevel: 'URGENT',
+                description: value,
+                isAnonymous: true,
+                conversationId,
+              })
+              aiResponse += t(
+                `\n\n✅ Report ${report.reportId} created securely.`,
+                `\n\n✅ Raporo ${report.reportId} yarakozwe mu buryo bwizewe.`
+              )
+            } catch (error) {
+              console.error('Failed to create GBV report:', error)
+            }
+          }
+        }
+      } else {
+        // No crisis - get AI therapist response
+        try {
+          console.log('💬 Requesting AI response for:', value);
+          aiResponse = await smartAI.generateResponse(
+            updatedHistory, 
+            conversationId || alias,
+            lang === 'en' ? 'en' : 'rw'
+          );
+          console.log('✅ AI response received:', aiResponse.substring(0, 50) + '...');
+        } catch (error) {
+          console.error('❌ AI error:', error);
+          // Fallback to demo responses if all AI fails
+          const r = replyFor(value, lang, msgs.filter(m => m.me).length);
+          aiResponse = r.text;
+          console.log('⚠️ Using fallback demo response');
+        }
+      }
+      
+      // Add AI response
+      setMsgs(m => [...m, { me: false, text: aiResponse, flag }])
       setBusy(false)
+      
+      // Update conversation history
+      setConversationHistory(prev => [
+        ...prev,
+        { role: 'assistant', content: aiResponse }
+      ])
+      
+      // Save AI response to backend
+      if (conversationId) {
+        try {
+          await conversationApi.addMessage(conversationId, {
+            role: 'AI',
+            content: aiResponse,
+            language: lang === 'en' ? 'EN' : 'RW',
+          })
+        } catch (error) {
+          console.error('Failed to save AI message:', error)
+        }
+      }
     }, 900)
   }
   const starters = [t('I feel overwhelmed', 'Ndumva byandenze'), t('I can’t sleep', 'Sinshobora gusinzira'), t('Someone is hurting me (abuse)', 'Nkorerwa ihohoterwa')]
   return (
-    <section className="flex h-[calc(100dvh-12rem)] min-h-[28rem] flex-col rounded-3xl border border-line bg-white">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
+    <section className="flex h-[calc(100dvh-12rem)] min-h-[28rem] flex-col rounded-3xl bg-white shadow-lg">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line/20 px-5 py-3">
         <div><h1 className="h2">{t('AI chat', 'Andikira AI')}</h1><p className="text-sm text-soft">{t('This is an AI, not a licensed therapist.', 'Iyi ni AI, si umuvuzi wabyigiye.')}</p></div>
         <Link to="/app/listen" className="btn-line"><FiMic aria-hidden />{t('Switch to voice', 'Koresha ijwi')}</Link>
       </header>
@@ -67,7 +252,7 @@ export function Chat() {
         {busy && <p className="text-soft">{t('Writing…', 'Irandika…')}</p>}
         <div ref={end} />
       </div>
-      <form className="flex gap-2 border-t border-line p-3" onSubmit={(e: FormEvent) => { e.preventDefault(); send(text) }}>
+      <form className="flex gap-2 border-t border-line/20 p-3" onSubmit={(e: FormEvent) => { e.preventDefault(); send(text) }}>
         <input aria-label={t('Your message', 'Ubutumwa bwawe')} className="field" value={text} onChange={e => setText(e.target.value)} placeholder={t('Write what you feel', 'Andika uko wiyumva')} autoComplete="off" />
         <button className="btn-main" disabled={busy || !text.trim()} aria-label={t('Send', 'Ohereza')}><FiSend aria-hidden /></button>
       </form>
@@ -146,7 +331,7 @@ export function Listen() {
     }
   }
 
-  const answer = (said: string) => {
+  const answer = async (said: string) => {
     const value = said.trim()
     if (!value) return
     stopAll()
@@ -155,13 +340,33 @@ export function Listen() {
     setCaption('')
     setNote('')
     setMood('thinking')
-    const r = replyFor(value, lang, turn.current++)
-    setFlag(r.flag)
-    thinkTimer.current = window.setTimeout(() => {
-      if (id !== session.current) return
-      setCaption(r.text)
-      speak(r.text, r.flag)
-    }, 900)
+    
+    // Try to get real AI response
+    try {
+      console.log('🎤 Voice input:', value);
+      const aiResponse = await smartAI.generateResponse(
+        [{ role: 'user', content: value }],
+        'voice-session',
+        lang === 'en' ? 'en' : 'rw'
+      );
+      console.log('✅ Voice AI response:', aiResponse.substring(0, 50) + '...');
+      setFlag(null)
+      thinkTimer.current = window.setTimeout(() => {
+        if (id !== session.current) return
+        setCaption(aiResponse)
+        speak(aiResponse, null)
+      }, 900)
+    } catch (error) {
+      console.error('❌ AI error in voice mode:', error)
+      // Fallback to demo responses if API fails
+      const r = replyFor(value, lang, turn.current++)
+      setFlag(r.flag)
+      thinkTimer.current = window.setTimeout(() => {
+        if (id !== session.current) return
+        setCaption(r.text)
+        speak(r.text, r.flag)
+      }, 900)
+    }
   }
 
   const listen = () => {
@@ -199,7 +404,7 @@ export function Listen() {
   return (
     <section className="card mx-auto max-w-3xl text-center">
       <div className="flex items-start justify-between gap-3 text-left">
-        <div><h1 className="h2">{t('Talk to Ihumure', 'Vugana na Ihumure')}</h1><p className="text-sm text-soft">{t('A cartoon AI listener, not a licensed therapist.', 'Igishushanyo cya AI, si umuvuzi wabyigiye.')}</p></div>
+        <div><h1 className="h2">{t('Talk to Amina', 'Vugana na Amina')}</h1><p className="text-sm text-soft">{t('A cartoon AI listener, not a licensed therapist.', 'Igishushanyo cya AI, si umuvuzi wabyigiye.')}</p></div>
         <button className="btn-line" aria-pressed={muted} aria-label={t('Mute voice', 'Cecekesha ijwi')} onClick={() => { stop(); setMuted(!muted) }}>{muted ? <FiVolumeX aria-hidden /> : <FiVolume2 aria-hidden />}</button>
       </div>
       <Listener mood={mood} mouth={mouth} className="mx-auto mt-2 h-72 sm:h-80" />

@@ -15,7 +15,7 @@ function MoodPick({ value, onPick }: { value: number; onPick: (n: number) => voi
   return (
     <div className="grid grid-cols-5 gap-2">
       {moods.map(([face, name], i) => (
-        <button key={i} aria-pressed={value === i + 1} onClick={() => onPick(i + 1)} className={`rounded-2xl border p-2 text-center ${value === i + 1 ? 'border-pine bg-leaf' : 'border-line bg-white hover:bg-mist'}`}>
+        <button key={i} aria-pressed={value === i + 1} onClick={() => onPick(i + 1)} className={`rounded-2xl p-2 text-center shadow-md transition-all ${value === i + 1 ? 'bg-leaf ring-2 ring-pine' : 'bg-white hover:bg-mist'}`}>
           <span className="block text-3xl" aria-hidden>{face}</span><span className="text-xs font-bold sm:text-sm">{name}</span>
         </button>
       ))}
@@ -40,7 +40,7 @@ export function Home() {
         {mood > 0 && <p className="mt-4 text-soft" role="status">{mood < 3 ? t('Thank you for being honest. Talking may help a little.', 'Urakoze kubivuga. Kuganira bishobora kugufasha.') : t('Thank you for checking in.', 'Urakoze kutubwira.')}</p>}
       </section>
       <section className="grid items-center gap-4 rounded-3xl bg-pine p-6 text-white sm:grid-cols-[1fr_14rem]">
-        <div><h2 className="h1">{t('Ihumure is here to listen', 'Ihumure irahari ngo ikumve')}</h2><p className="mt-2 text-leaf">{t('Speak out loud, or just type.', 'Vuga, cyangwa wandike.')}</p><Link to="/app/listen" className="btn mt-5 bg-sun text-ink"><FiMic aria-hidden />{t('Start talking', 'Tangira kuvuga')}</Link></div>
+        <div><h2 className="h1">{t('Amina is here to listen', 'Amina irahari ngo ikumve')}</h2><p className="mt-2 text-leaf">{t('Speak out loud, or just type.', 'Vuga, cyangwa wandike.')}</p><Link to="/app/listen" className="btn mt-5 bg-sun text-ink"><FiMic aria-hidden />{t('Start talking', 'Tangira kuvuga')}</Link></div>
         <Listener className="mx-auto h-52" />
       </section>
       <div className="grid gap-4 md:grid-cols-3">

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FiCheck, FiCopy, FiFileText, FiMessageCircle, FiMic, FiUsers } from 'react-icons/fi'
-import Listener from '../components/Listener'
 import { useApp } from '../lib/context'
 import { newAlias, newRecoveryCode } from '../lib/identity'
 
@@ -9,7 +8,7 @@ export function Landing() {
   const { t } = useApp()
   const ways = [
     [<FiMessageCircle key="i" />, t('Write to the AI', 'Andikira AI'), t('A quiet text chat, in English or Kinyarwanda.', 'Ikiganiro cyanditse, mu Cyongereza cyangwa Ikinyarwanda.'), '/app/chat'],
-    [<FiMic key="i" />, t('Talk to Ihumure', 'Vugana na Ihumure'), t('A cartoon listener that hears you and answers aloud.', 'Igishushanyo kikumva kikagusubiza mu ijwi.'), '/app/listen'],
+    [<FiMic key="i" />, t('Talk to Amina', 'Vugana na Amina'), t('A cartoon listener that hears you and answers aloud.', 'Igishushanyo kikumva kikagusubiza mu ijwi.'), '/app/listen'],
     [<FiUsers key="i" />, t('Meet a professional', 'Vugana n’inzobere'), t('Request a counselor or social worker.', 'Saba umujyanama cyangwa umukozi w’imibereho.'), '/app/support'],
     [<FiFileText key="i" />, t('Report safely', 'Tanga raporo'), t('Choose who receives it: Isange or a partner NGO.', 'Hitamo uyakira: Isange cyangwa umufatanyabikorwa.'), '/app/report'],
   ] as const

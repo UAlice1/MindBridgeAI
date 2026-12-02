@@ -37,7 +37,7 @@ export function Cases() {
       </div>
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_22rem]">
         <div className="space-y-2">
-          {shown.map(c => <button key={c.id} aria-pressed={id === c.id} onClick={() => setId(c.id)} className={`flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-left ${id === c.id ? 'border-pine bg-leaf' : 'border-line bg-white'}`}><span><b className="block">{c.id} · {c.type}</b><span className="text-soft">{c.person}, {c.when}</span></span><span className="flex items-center gap-3"><span className="font-bold">{c.status}</span><Risk level={c.risk} /></span></button>)}
+          {shown.map(c => <button key={c.id} aria-pressed={id === c.id} onClick={() => setId(c.id)} className={`flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-left shadow-md transition-all ${id === c.id ? 'bg-leaf ring-2 ring-pine' : 'bg-white'}`}><span><b className="block">{c.id} · {c.type}</b><span className="text-soft">{c.person}, {c.when}</span></span><span className="flex items-center gap-3"><span className="font-bold">{c.status}</span><Risk level={c.risk} /></span></button>)}
           {!shown.length && <p className="card text-soft">No cases match. Clear the search or choose another status.</p>}
         </div>
         {open && <aside className="card">
@@ -56,7 +56,7 @@ export function Messages() {
   const [text, setText] = useState('')
   return (
     <section className="card flex h-[34rem] flex-col">
-      <h1 className="h2 border-b border-line pb-3">Umucyo-7KQ2</h1>
+      <h1 className="h2 border-b border-line/20 pb-3">Umucyo-7KQ2</h1>
       <div className="flex-1 space-y-3 overflow-y-auto py-4">{log.map((m, i) => <p key={i} className={`w-fit max-w-[85%] rounded-3xl px-5 py-3 break-words ${m.me ? 'ml-auto bg-pine text-white' : 'bg-mist'}`}>{m.text}</p>)}</div>
       <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (text.trim()) { setLog([...log, { me: true, text: text.trim() }]); setText('') } }}><input className="field" aria-label="Message" value={text} onChange={e => setText(e.target.value)} placeholder="Write a reply" /><button className="btn-main">Send</button></form>
     </section>

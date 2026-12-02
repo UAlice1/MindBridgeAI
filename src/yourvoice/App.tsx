@@ -3,11 +3,14 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AppContext, type AppState, type Lang } from './lib/context'
 import { newAlias } from './lib/identity'
 import { AppLayout, HelpDialog, PublicLayout, StaffLayout } from './components/Layouts'
-import { Join, Landing, Login, StaffLogin } from './pages/Public'
+import { Join, Login, StaffLogin } from './pages/Public'
+import { Landing } from './pages/PublicNew'
 import { Chat, Listen } from './pages/Ai'
-import { Home, Mood, Settings, Support } from './pages/Member'
+import { Home } from './pages/MemberNew'
+import { Mood, Settings, Support } from './pages/Member'
 import { MyReports, Partners, Report } from './pages/Reporting'
 import { Admin, Cases, Messages, Requests } from './pages/Staff'
+import { DebugAI } from './pages/DebugAI'
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -48,6 +51,7 @@ export default function App() {
             <Route path="mood" element={<Mood />} />
             <Route path="partners" element={<Partners />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="debug-ai" element={<DebugAI />} />
           </Route>
           <Route element={<StaffLayout />}>
             <Route path="staff" element={<Requests />} />

@@ -89,7 +89,12 @@ export default function ChatScreen({
       const { tag: detectedEmotionTag, severity } = detectEmotionWithSeverity(text)
       const detectedEmotion = detectedEmotionTag as EmotionTag
 
-      if (detectedEmotion === 'crisis' || detectedEmotion === 'hopelessness' || detectedEmotion === 'abuse') {
+      // Crisis detection - Only show alert for HIGH severity or abuse
+      // Medium severity (hopelessness, "want to die") gets empathy first
+      if (
+        (detectedEmotion === 'crisis' && severity === 'high') ||
+        detectedEmotion === 'abuse'
+      ) {
         setShowCrisis(true)
         setCrisisSeverity(severity)
         setIsAbuse(detectedEmotion === 'abuse')

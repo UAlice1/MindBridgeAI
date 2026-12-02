@@ -59,8 +59,15 @@ class TextToSpeechService {
       this.loadVoices()
     }
 
-    // Try to find a voice for the specific language
-    const langCode = language === 'rw' ? 'rw' : 'en'
+    // For Kinyarwanda, we need to use English voice as fallback
+    // since most browsers don't have native Kinyarwanda TTS support
+    const langCode = language === 'rw' ? 'en' : 'en'
+    
+    // Log available voices for debugging
+    if (language === 'rw') {
+      console.log('Kinyarwanda requested - using English voice as fallback')
+      console.log('Available voices:', this.voices.map(v => `${v.name} (${v.lang})`))
+    }
     
     // Prefer female voices for a warmer, more caring tone
     let voice = this.voices.find(
@@ -68,17 +75,22 @@ class TextToSpeechService {
     )
     
     if (!voice) {
-      voice = this.voices.find(v => v.lang.startsWith(langCode))
+      // Try to find any English voice
+      voice = this.voices.find(v => v.lang.startsWith('en'))
     }
     
-    // Fallback for Kinyarwanda: use English if Kinyarwanda is not available
-    if (!voice && language === 'rw') {
-      voice = this.voices.find(v => v.lang.startsWith('en'))
+    // Try en-US specifically
+    if (!voice) {
+      voice = this.voices.find(v => v.lang === 'en-US')
     }
     
     // Last resort: use default voice
     if (!voice && this.voices.length > 0) {
       voice = this.voices[0]
+    }
+
+    if (voice) {
+      console.log(`Selected voice: ${voice.name} (${voice.lang})`)
     }
 
     return voice || null

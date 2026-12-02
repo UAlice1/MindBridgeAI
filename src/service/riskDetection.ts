@@ -4,50 +4,63 @@ import { routeCase } from '../data/ngos'
 // ── Keyword banks ─────────────────────────────────────────────────────────
 
 const URGENT_KEYWORDS = [
-  // Immediate danger / life threat
-  'kill me', 'going to kill', 'will kill', 'murder', 'knife', 'gun', 'weapon',
-  'kill myself', 'end my life', 'suicide', 'suicidal', 'want to die',
-  'no reason to live', 'better off dead', 'hurt myself', 'self harm',
-  'self-harm', 'cut myself', 'overdose', 'end it all', 'not worth living',
+  // Immediate danger / life threat - ONLY real suicide intent with method/plan
+  'kill me', 'going to kill', 'will kill myself', 'murder', 'knife', 'gun', 'weapon',
+  'kill myself tonight', 'kill myself today', 'end my life tonight', 'end my life today',
+  'suicide plan', 'going to end', 'going to jump', 'pills ready',
+  'cut myself deep', 'overdose tonight', 'hanging myself', 'ready to die',
   'trapped and scared', 'he has a weapon', 'she has a weapon',
   'locked me in', 'cant escape', "can't escape", 'help me now', 'please help now',
+  'tonight is the night', 'this is goodbye', 'final message',
   // Kinyarwanda
-  'kwiyahura', 'kwicwa', 'gupfa', 'sinshaka kubaho', 'nshaka gupfa',
+  'kwiyahura uyu munsi', 'nzicwa uyu munsi', 'nshaka gupfa uyu munsi',
   'afite intwaro', 'anshaka kwica', 'ndi mu kaga',
 ]
 
 const HIGH_RISK_KEYWORDS = [
-  // Abuse
-  'abuse', 'abused', 'abusing', 'hit me', 'beats me', 'beat me', 'hitting me',
-  'slapped', 'kicked', 'punched', 'choked', 'strangled', 'forced me', 'raped',
-  'rape', 'sexual abuse', 'molested', 'touched me', 'domestic violence',
+  // Actual abuse - physical violence, rape, assault
+  'abused me', 'abusing me', 'hit me', 'beats me', 'beat me', 'hitting me',
+  'slapped me', 'kicked me', 'punched me', 'choked me', 'strangled me', 
+  'forced me', 'raped me', 'rape', 'sexual assault', 'molested me', 
+  'touched me inappropriately', 'domestic violence',
   'he hurts me', 'she hurts me', 'they hurt me', 'my husband hits',
   'my wife hits', 'my partner hits', 'controlling me', 'threatens me',
-  'threatened me', 'locked me', 'trapped', 'gbv', 'gender based violence',
-  'isange', 'child abuse', 'abusing my child', 'hurting my child',
-  // Hopelessness
-  'hopeless', 'worthless', 'no point', 'give up', 'cant go on', "can't go on",
-  'nothing matters', 'nobody cares', 'no one cares', 'pointless',
-  'no future', 'no hope', 'empty inside', 'numb',
+  'threatened to kill', 'locked me in', 'trapped me', 'gbv', 
+  'gender based violence', 'isange', 'child abuse', 
+  'abusing my child', 'hurting my child',
+  // Serious suicide intent with specific method
+  'kill myself', 'end my life', 'suicide attempt', 'suicidal thoughts',
+  'self harm', 'self-harm', 'cut myself', 'overdose',
   // Kinyarwanda
   'barakuye', 'baranteye', 'banteye', 'bankubise', 'banshutse',
   'bannyagiye', 'bankoze ibikorwa', 'gufata ku ngufu', 'gukubitwa',
-  'guhungabana', 'guhohoterwa', 'kwiheba', 'nta cyo bifite',
+  'guhungabana', 'guhohoterwa', 'kwiyahura', 'kwicwa',
 ]
 
 const MEDIUM_RISK_KEYWORDS = [
   'trauma', 'traumatized', 'flashback', 'nightmare', 'ptsd',
   'haunted', "can't forget", 'keeps coming back', 'triggered',
-  'depressed', 'depression', 'heartbroken', 'grief', 'loss',
+  'depressed', 'depression', 'grief', 'loss',
   'crying every day', 'cant sleep', "can't sleep", 'panic attack',
   'anxiety attack', 'breaking down', 'falling apart',
+  // Emotional pain without immediate danger
+  'want to die', 'better off dead', 'no reason to live', 'worthless',
+  'hopeless', 'no point', 'give up', 'cant go on', "can't go on",
+  'nothing matters', 'nobody cares', 'no one cares', 'pointless',
+  'no future', 'no hope', 'empty inside', 'numb',
+  // Kinyarwanda
   'ingorane', 'ibintu byabaye', 'agahinda', 'imibabaro',
+  'kwiheba', 'nta cyo bifite', 'sinshaka kubaho', 'nshaka gupfa',
 ]
 
 const LOW_RISK_KEYWORDS = [
   'stressed', 'stress', 'anxious', 'anxiety', 'worried', 'worry',
   'sad', 'lonely', 'tired', 'exhausted', 'overwhelmed', 'pressure',
   'nervous', 'scared', 'fear', 'angry', 'frustrated',
+  // Relationship pain - normal emotional distress
+  'heartbroken', 'breakup', 'broke up', 'dumped me', 'left me',
+  'relationship ended', 'miss him', 'miss her', 'miss them',
+  // Kinyarwanda
   'munaniro', 'ubwoba', 'gutinya', 'impungenge', 'uburakari',
 ]
 

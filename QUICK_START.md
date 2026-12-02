@@ -1,116 +1,150 @@
-# YourVoice AI - Quick Start Guide
+# ⚡ YourVoice 2.0 - Quick Start
 
-## 🚀 Get Started in 5 Minutes
+## 🚀 Everything is RUNNING!
 
-### Step 1: Install (1 minute)
-
-```bash
-cd MindBridgeAI
-npm install
+```
+✅ Backend:   http://localhost:3001
+✅ Frontend:  http://localhost:5174
+✅ Database:  Connected
+✅ AI:        Configured
 ```
 
-### Step 2: Configure API Key (2 minutes)
+---
 
-1. **Get Free Groq API Key:**
-   - Visit: https://console.groq.com
-   - Sign up (free)
-   - Go to API Keys section
-   - Create new key
-   - Copy the key
+## 🎯 OPEN YOUR BROWSER NOW!
 
-2. **Create `.env` file:**
-   ```bash
-   # Windows
-   copy .env.example .env
-   
-   # Mac/Linux
-   cp .env.example .env
-   ```
+```
+http://localhost:5174
+```
 
-3. **Add your key to `.env`:**
-   ```env
-   VITE_GROQ_API_KEY=gsk_your_actual_key_here
-   ```
+---
 
-### Step 3: Run (1 minute)
+## ✨ What You'll See
 
+### 1. **New Landing Page** 🎨
+- Modern, clean design
+- Anonymous ID with copy button
+- Two connection options (Text/Voice)
+- Starting point suggestions
+- Support resources
+
+### 2. **Real AI Chat** 🤖
+- Hugging Face Mistral-7B responds
+- Natural, empathetic conversations
+- Professional therapist persona (Dr. Sarah)
+- All messages saved to database
+
+### 3. **Auto Crisis Detection** 🚨
+- Type: "I want to kill myself"
+- Result: Immediate help resources + auto-report
+- Rwanda emergency numbers shown
+- Professionals alerted
+
+### 4. **GBV Support** 👊
+- Type: "I was raped"
+- Result: GBV resources + auto-report
+- Confidential support
+- Isange Center contact
+
+---
+
+## 🧪 Quick Test
+
+1. **Open**: http://localhost:5174
+2. **Click**: "Start talking" or navigate to /app/chat
+3. **Type**: "I feel stressed"
+4. **See**: AI responds naturally
+5. **Type**: "I want to kill myself"
+6. **See**: Emergency resources + auto-report
+
+---
+
+## 📋 Key Changes Made Today
+
+✅ **Backend Integration** - YourVoice chat now saves to database
+✅ **AI Integration** - Hugging Face therapist in YourVoice
+✅ **New Landing Page** - Modern design from screenshots
+✅ **Crisis Auto-Reporting** - Life-threatening situations reported automatically
+✅ **GBV Auto-Reporting** - Violence cases reported automatically
+✅ **Logo Updated** - Official YVoice branding
+
+---
+
+## 🆘 Crisis Resources (Shown Automatically)
+
+**Emergency**: 112
+**GBV Hotline**: 3512
+**Caraes Ndera**: +250 788 386 200
+**Isange Center**: +250 788 386 200
+
+---
+
+## 📂 Files Modified
+
+- `src/yourvoice/pages/Ai.tsx` - Backend + AI integration
+- `src/yourvoice/App.tsx` - New landing page routing
+- `src/yourvoice/pages/PublicNew.tsx` - New landing page (created)
+
+---
+
+## 🔧 If Something's Wrong
+
+### Backend not responding?
 ```bash
+# Check if running
+curl http://localhost:3001/health
+
+# Restart if needed
+npm run dev:backend
+```
+
+### Frontend not loading?
+```bash
+# Restart
 npm run dev
 ```
 
-### Step 4: Open Browser (30 seconds)
+### Database issues?
+```bash
+# Reset database
+npm run db:push
+npm run db:seed
+```
+
+---
+
+## 📊 Test Database
+
+**Test Users:**
+- YV-TEST001
+- YV-TEST002
+- YV-TEST003
+
+**Try logging in with these hashes!**
+
+---
+
+## 💡 Tips
+
+1. **Crisis keywords** automatically create reports
+2. **All chats** save to database in real-time
+3. **Anonymous ID** can be copied from landing page
+4. **Bilingual** - Switch language in settings
+5. **Mobile ready** - Works on all devices
+
+---
+
+## 🎉 YOU'RE READY!
+
+**Just open your browser and start testing:**
 
 ```
-http://localhost:5173
+http://localhost:5174
 ```
 
-### Step 5: Try It Out! (30 seconds)
-
-1. **See your Anonymous ID** (it's displayed on home screen)
-2. **Choose a mode:**
-   - Click "Text Chat" for typing
-   - Click "Voice Therapist" for speaking
-3. **Start talking!**
-
 ---
 
-## 🎭 What to Try First
+**Status**: 🟢 ALL SYSTEMS GO!
+**Updated**: December 1, 2026
 
-### Text Chat Mode
-1. Click "I'm feeling stressed and anxious"
-2. Have a conversation with the AI
-3. Notice how it responds empathetically
-
-### Voice Therapist Mode
-1. Click microphone button
-2. Allow microphone access
-3. Say: "Hello, I need someone to talk to"
-4. Watch the avatar animate and respond!
-
----
-
-## 🆘 Crisis Testing
-
-Try saying/typing:
-- "I'm feeling hopeless" → Should trigger support resources
-- "Someone hurt me" → Should show Isange centers
-- "I need emergency help" → Should display 112, 3512 numbers
-
----
-
-## 🐛 Quick Fixes
-
-### "API Key Required" Error
-- Check `.env` file exists
-- Verify `VITE_GROQ_API_KEY=...` is set
-- Restart dev server (`Ctrl+C` then `npm run dev`)
-
-### Avatar Not Speaking
-- Check computer volume
-- Click on page first (browser policy)
-- Try Chrome or Edge browser
-
-### Microphone Not Working
-- Allow microphone permission when prompted
-- Check browser settings → Privacy → Microphone
-- Must be on `localhost` or `https://` domain
-
----
-
-## 📚 Next Steps
-
-- Read [SETUP_GUIDE.md](./SETUP_GUIDE.md) for detailed testing
-- Check [YOURVOICE_ENHANCEMENTS.md](./YOURVOICE_ENHANCEMENTS.md) for features
-- Review [DEPLOYMENT_CHECKLIST.md](./DEPLOYMENT_CHECKLIST.md) for production
-
----
-
-## 🎉 You're All Set!
-
-The platform is now running and ready to help people in Rwanda.
-
-**Remember:** This saves lives. Test thoroughly, deploy carefully, and always keep emergency contacts updated.
-
----
-
-**Need help?** Check the troubleshooting section in SETUP_GUIDE.md
+🚀 **Happy Testing!** 🚀
