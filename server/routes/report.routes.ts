@@ -17,7 +17,8 @@ const createReportSchema = z.object({
   contactPhone: z.string().optional(),
   contactEmail: z.string().email().optional(),
   province: z.string().optional(),
-  district: z.string().optional()
+  district: z.string().optional(),
+  aiSuggestions: z.string().optional() // JSON string
 });
 
 const updateReportSchema = z.object({
@@ -61,7 +62,8 @@ reportRoutes.post('/', asyncHandler(async (req, res) => {
       contactPhone: data.contactPhone,
       contactEmail: data.contactEmail,
       province: data.province,
-      district: data.district
+      district: data.district,
+      aiSuggestions: data.aiSuggestions
     }
   });
 
@@ -74,7 +76,8 @@ reportRoutes.get('/:id', asyncHandler(async (req, res) => {
     where: { id: req.params.id },
     include: {
       user: true,
-      referrals: true
+      referrals: true,
+      documents: true
     }
   });
 
@@ -90,7 +93,8 @@ reportRoutes.get('/code/:reportId', asyncHandler(async (req, res) => {
   const report = await prisma.report.findUnique({
     where: { reportId: req.params.reportId },
     include: {
-      referrals: true
+      referrals: true,
+      documents: true
     }
   });
 
@@ -235,4 +239,100 @@ reportRoutes.get('/stats/overview', asyncHandler(async (req, res) => {
     byRiskLevel,
     byCaseType
   });
+}));
+
+// Upload document for report
+reportRoutes.post('/:id/documents', asyncHandler(async (req, res) => {
+  const { documentType, fileName, filePath, fileUrl, fileSize, mimeType, description } = req.body;
+
+  const document = await prisma.reportDocument.create({
+    data: {
+      reportId: req.params.id,
+      documentType,
+      fileName,
+      filePath,
+      fileUrl,
+      fileSize: parseInt(fileSize),
+      mimeType,
+      description
+    }
+  });
+
+  res.status(201).json(document);
+}));
+
+// Get documents for a report
+reportRoutes.get('/:id/documents', asyncHandler(async (req, res) => {
+  const documents = await prisma.reportDocument.findMany({
+    where: { reportId: req.params.id },
+    orderBy: { uploadedAt: 'desc' }
+  });
+
+  res.json(documents);
+}));
+
+// Delete document
+reportRoutes.delete('/documents/:documentId', asyncHandler(async (req, res) => {
+  await prisma.reportDocument.delete({
+    where: { id: req.params.documentId }
+  });
+
+  res.json({ message: 'Document deleted successfully' });
+}));
+
+// Update report with AI suggestions
+reportRoutes.patch('/:id/ai-suggestions', asyncHandler(async (req, res) => {
+  const { aiSuggestions } = req.body;
+
+  const report = await prisma.report.update({
+    where: { id: req.params.id },
+    data: {
+      aiSuggestions: JSON.stringify(aiSuggestions)
+    }
+  });
+
+  res.json(report);
+}));
+
+// Add document to report
+reportRoutes.post('/:id/documents', asyncHandler(async (req, res) => {
+  const { documentType, fileName, filePath, fileUrl, fileSize, mimeType, description } = req.body;
+
+  if (!documentType || !fileName || !filePath || !fileSize || !mimeType) {
+    return res.status(400).json({ error: 'Missing required document fields' });
+  }
+
+  const document = await prisma.reportDocument.create({
+    data: {
+      reportId: req.params.id,
+      documentType,
+      fileName,
+      filePath,
+      fileUrl,
+      fileSize: parseInt(fileSize),
+      mimeType,
+      description
+    }
+  });
+
+  res.status(201).json(document);
+}));
+
+// Get documents for a report
+reportRoutes.get('/:id/documents', asyncHandler(async (req, res) => {
+  const documents = await prisma.reportDocument.findMany({
+    where: { reportId: req.params.id },
+    orderBy: { uploadedAt: 'desc' }
+  });
+
+  res.json(documents);
+}));
+
+// Delete document
+reportRoutes.delete('/documents/:documentId', asyncHandler(async (req, res) => {
+  await prisma.reportDocument.delete({
+    where: { id: req.params.documentId }
+  });
+
+  res.json({ message: 'Document deleted successfully' });
 }));

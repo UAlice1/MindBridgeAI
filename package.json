@@ -16,6 +16,7 @@
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "db:seed": "tsx server/seed.ts",
+    "db:seed-admin": "tsx server/seed-admin.ts",
     "db:check": "node check-setup.js",
     "postinstall": "prisma generate"
   },

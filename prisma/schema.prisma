@@ -108,14 +108,37 @@ model Report {
   professionalNotes String?
   responseMessage   String?
   
-  // NGO referrals
+  // AI suggestions
+  aiSuggestions String? // JSON string of AI-generated suggestions
+  
+  // NGO referrals and documents
   referrals Referral[]
+  documents ReportDocument[]
   
   @@index([userId])
   @@index([status])
   @@index([riskLevel])
   @@index([submittedAt])
   @@map("reports")
+}
+
+model ReportDocument {
+  id              String   @id @default(cuid())
+  reportId        String
+  report          Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  
+  documentType    String   // Type of document (e.g., "evidence", "medical", "police")
+  fileName        String
+  filePath        String   // Storage path for the document
+  fileUrl         String?  // Public URL if applicable
+  fileSize        Int      // File size in bytes
+  mimeType        String
+  description     String?  // Optional description of what the document contains
+  
+  uploadedAt      DateTime @default(now())
+  
+  @@index([reportId])
+  @@map("report_documents")
 }
 
 model Referral {
@@ -156,6 +179,118 @@ model Professional {
   lastLogin    DateTime?
   
   @@map("professionals")
+}
+
+// ============================================
+// NGO MANAGEMENT
+// ============================================
+
+model NGO {
+  id                String   @id @default(cuid())
+  name              String
+  email             String   @unique
+  phone             String
+  passwordHash      String   // Hashed password for NGO login
+  
+  // Organization details
+  registrationNumber String  @unique // Official NGO registration number
+  description       String
+  serviceAreas      String   // JSON array of service areas (e.g., ["Mental Health", "GBV"])
+  coverageProvinces String   // JSON array of provinces covered
+  
+  // Contact & location
+  address           String
+  province          String
+  district          String
+  website           String?
+  
+  // Verification status
+  status            NGOStatus @default(PENDING)
+  submittedAt       DateTime @default(now())
+  verifiedAt        DateTime?
+  verifiedBy        String?  // Admin ID who verified
+  rejectionReason   String?
+  
+  // Activity tracking
+  isActive          Boolean  @default(false)
+  lastLogin         DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // Relationships
+  documents         NGODocument[]
+  staff             NGOStaff[]
+  
+  @@index([status])
+  @@index([email])
+  @@map("ngos")
+}
+
+model NGODocument {
+  id              String   @id @default(cuid())
+  ngoId           String
+  ngo             NGO      @relation(fields: [ngoId], references: [id], onDelete: Cascade)
+  
+  documentType    NGODocumentType
+  fileName        String
+  filePath        String   // Storage path for the document
+  fileUrl         String?  // Public URL if applicable
+  fileSize        Int      // File size in bytes
+  mimeType        String
+  
+  uploadedAt      DateTime @default(now())
+  
+  @@index([ngoId])
+  @@map("ngo_documents")
+}
+
+model NGOStaff {
+  id           String   @id @default(cuid())
+  ngoId        String
+  ngo          NGO      @relation(fields: [ngoId], references: [id], onDelete: Cascade)
+  
+  name         String
+  email        String   @unique
+  phone        String?
+  position     String
+  
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  
+  @@index([ngoId])
+  @@index([email])
+  @@map("ngo_staff")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   // Hashed password
+  
+  name         String
+  role         AdminRole @default(ADMIN)
+  
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  lastLogin    DateTime?
+  
+  @@map("admins")
+}
+
+model AdminNotification {
+  id          String   @id @default(cuid())
+  type        NotificationType
+  title       String
+  message     String
+  relatedId   String?  // Related entity ID (e.g., NGO ID)
+  
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  readAt      DateTime?
+  
+  @@index([isRead])
+  @@index([createdAt])
+  @@map("admin_notifications")
 }
 
 // ============================================
@@ -245,4 +380,33 @@ enum SessionType {
   VOICE
   REPORT_SUBMISSION
   DASHBOARD_ACCESS
+}
+
+enum NGOStatus {
+  PENDING      // Awaiting admin review
+  APPROVED     // Verified and active
+  REJECTED     // Rejected by admin
+  SUSPENDED    // Temporarily suspended
+}
+
+enum NGODocumentType {
+  REGISTRATION_CERTIFICATE
+  TAX_CLEARANCE
+  BOARD_RESOLUTION
+  FINANCIAL_STATEMENT
+  OTHER
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+}
+
+enum NotificationType {
+  NGO_REGISTRATION
+  NGO_DOCUMENT_UPLOAD
+  REPORT_SUBMITTED
+  CRISIS_ALERT
+  SYSTEM_ALERT
 }

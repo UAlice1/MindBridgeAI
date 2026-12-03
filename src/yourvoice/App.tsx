@@ -11,8 +11,13 @@ import { Chat, Listen } from './pages/Ai'
 import { Home } from './pages/MemberNew'
 import { Mood, Settings, Support } from './pages/Member'
 import { MyReports, Partners, Report } from './pages/Reporting'
+import { ReportTracker } from '../components/ReportTracker'
 import { Admin, Cases, Messages, Requests } from './pages/Staff'
 import { DebugAI } from './pages/DebugAI'
+import AdminLogin from '../components/AdminLogin'
+import AdminDashboard from '../components/AdminDashboard'
+import NGODetailAdmin from '../components/NGODetailAdmin'
+import NGORegistration from '../components/NGORegistration'
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -45,6 +50,10 @@ export default function App() {
             <Route path="compliance" element={<Compliance />} />
             <Route path="partners" element={<div className="mx-auto max-w-6xl px-4 py-6"><Partners /></div>} />
             <Route path="staff/login" element={<StaffLogin />} />
+            <Route path="admin/login" element={<AdminLogin />} />
+            <Route path="admin/dashboard" element={<AdminDashboard />} />
+            <Route path="admin/ngo/:id" element={<NGODetailAdmin />} />
+            <Route path="ngo/register" element={<NGORegistration />} />
           </Route>
           <Route path="app" element={<AppLayout />}>
             <Route index element={<Home />} />
@@ -53,6 +62,7 @@ export default function App() {
             <Route path="support" element={<Support />} />
             <Route path="report" element={<Report />} />
             <Route path="reports" element={<MyReports />} />
+            <Route path="track-report" element={<ReportTracker />} />
             <Route path="mood" element={<Mood />} />
             <Route path="partners" element={<Partners />} />
             <Route path="settings" element={<Settings />} />

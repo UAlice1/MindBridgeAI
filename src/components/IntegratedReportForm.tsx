@@ -16,17 +16,21 @@ import {
   Spinner,
 } from '@chakra-ui/react';
 import { reportApi, type CaseType, type RiskLevel } from '../service/api';
+import { ImprovedReportConfirmation } from './ImprovedReportConfirmation';
 
 interface IntegratedReportFormProps {
   userId?: string;
   onSuccess?: (reportId: string) => void;
   onCancel?: () => void;
+  onTrackReport?: () => void;
 }
 
-export function IntegratedReportForm({ userId, onSuccess, onCancel }: IntegratedReportFormProps) {
+export function IntegratedReportForm({ userId, onSuccess, onCancel, onTrackReport }: IntegratedReportFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [reportCode, setReportCode] = useState('');
+  const [submittedCaseType, setSubmittedCaseType] = useState<CaseType>('MENTAL_HEALTH');
+  const [submittedRiskLevel, setSubmittedRiskLevel] = useState<RiskLevel>('MEDIUM');
 
   // Form state
   const [caseType, setCaseType] = useState<CaseType>('MENTAL_HEALTH');
@@ -69,6 +73,8 @@ export function IntegratedReportForm({ userId, onSuccess, onCancel }: Integrated
       });
 
       setReportCode(report.reportId);
+      setSubmittedCaseType(report.caseType);
+      setSubmittedRiskLevel(report.riskLevel);
       setSubmitted(true);
 
       toast({
@@ -93,46 +99,17 @@ export function IntegratedReportForm({ userId, onSuccess, onCancel }: Integrated
 
   if (submitted) {
     return (
-      <Box maxW="600px" mx="auto" p={6}>
-        <Card.Root p={8} textAlign="center">
-          <VStack gap={4}>
-            <Box fontSize="4xl">✅</Box>
-            <Heading size="lg">Report Submitted Successfully</Heading>
-            <Text color="gray.600">
-              Your report has been saved to our database and will be reviewed by professionals.
-            </Text>
-            
-            <Box p={4} bg="blue.50" borderRadius="md" w="full">
-              <Text fontSize="sm" fontWeight="medium" mb={2}>
-                Your Report ID:
-              </Text>
-              <Text fontSize="2xl" fontWeight="bold" color="blue.600">
-                {reportCode}
-              </Text>
-              <Text fontSize="sm" color="gray.600" mt={2}>
-                Save this ID to track your report
-              </Text>
-            </Box>
-
-            <HStack gap={3} w="full">
-              <Button onClick={onCancel} flex={1}>
-                Done
-              </Button>
-              <Button
-                onClick={() => {
-                  setSubmitted(false);
-                  setDescription('');
-                  setReportCode('');
-                }}
-                variant="outline"
-                flex={1}
-              >
-                Submit Another
-              </Button>
-            </HStack>
-          </VStack>
-        </Card.Root>
-      </Box>
+      <ImprovedReportConfirmation
+        reportId={reportCode}
+        caseType={submittedCaseType}
+        riskLevel={submittedRiskLevel}
+        onTrackReport={onTrackReport}
+        onContinueChat={onCancel}
+        onViewResources={() => {
+          // Could add a resources page later
+          onCancel?.();
+        }}
+      />
     );
   }
 

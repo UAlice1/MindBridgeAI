@@ -36,4 +36,8 @@ export type {
 // Re-export types from report.api
 export type {
   CreateReportRequest,
+  Report,
+  CaseType,
+  RiskLevel,
+  ReportStatus,
 } from './report.api';

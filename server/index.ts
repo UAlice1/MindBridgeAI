@@ -10,6 +10,8 @@ import { reportRoutes } from './routes/report.routes';
 import { professionalRoutes } from './routes/professional.routes';
 import { analyticsRoutes } from './routes/analytics.routes';
 import { aiRoutes } from './routes/ai.routes';
+import ngoRoutes from './routes/ngo.routes';
+import adminRoutes from './routes/admin.routes';
 import { errorHandler } from './middleware/errorHandler';
 
 // Load environment variables
@@ -49,6 +51,8 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/professionals', professionalRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/ngo', ngoRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Error handling
 app.use(errorHandler);

@@ -104,6 +104,13 @@ export const reportApi = {
   },
 
   /**
+   * Get report by report ID (alias for getByCode)
+   */
+  async getByReportId(reportId: string): Promise<Report> {
+    return this.getByCode(reportId);
+  },
+
+  /**
    * Get all reports with filters
    */
   async getAll(filters?: ReportFilters): Promise<{
