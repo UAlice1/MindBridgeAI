@@ -10,10 +10,10 @@ import {
   Card,
   Badge,
   Spinner,
-  useToast,
 } from '@chakra-ui/react';
 import { FiSearch, FiClock, FiCheckCircle, FiAlertCircle } from 'react-icons/fi';
 import { reportApi, type Report } from '../service/api';
+import { toaster } from './AppToaster';
 
 interface ReportTrackerProps {
   userId?: string;
@@ -25,15 +25,13 @@ export function ReportTracker({ userId, onBack }: ReportTrackerProps) {
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const toast = useToast();
 
   const handleSearch = async () => {
     if (!reportId.trim()) {
-      toast({
+      toaster.create({
         title: 'Enter Report ID',
         description: 'Please enter your report ID (e.g., RPT-ABC12345)',
-        status: 'warning',
-        duration: 3000,
+        type: 'warning',
       });
       return;
     }
@@ -47,11 +45,10 @@ export function ReportTracker({ userId, onBack }: ReportTrackerProps) {
     } catch (err: any) {
       setError('Report not found. Please check your ID and try again.');
       setReport(null);
-      toast({
+      toaster.create({
         title: 'Not Found',
         description: 'Report not found. Please check your ID.',
-        status: 'error',
-        duration: 4000,
+        type: 'error',
       });
     } finally {
       setLoading(false);
@@ -147,7 +144,7 @@ export function ReportTracker({ userId, onBack }: ReportTrackerProps) {
                   colorScheme="blue"
                   size="lg"
                   px={8}
-                  isLoading={loading}
+                  loading={loading}
                 >
                   <HStack gap={2}>
                     <FiSearch />

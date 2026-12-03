@@ -103,7 +103,6 @@ const NGOListAdmin: React.FC<Props> = ({ status, limit }) => {
               placeholder="Search by name, email, or registration number..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              variant="ghost"
             />
           </HStack>
         </Box>

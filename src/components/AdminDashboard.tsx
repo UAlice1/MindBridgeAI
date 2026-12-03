@@ -73,11 +73,11 @@ const AdminDashboard: React.FC = () => {
             <HStack>
               <AdminCreateNGO onSuccess={fetchStats} />
               <Button
-                leftIcon={<LogOut size={18} />}
                 onClick={handleLogout}
                 variant="ghost"
                 colorScheme="red"
               >
+                <LogOut size={18} style={{ marginRight: '8px' }} />
                 Logout
               </Button>
             </HStack>

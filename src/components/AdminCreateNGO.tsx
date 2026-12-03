@@ -165,9 +165,9 @@ const AdminCreateNGO: React.FC<Props> = ({ onSuccess }) => {
     <>
       <Button
         colorScheme="purple"
-        leftIcon={<Plus size={18} />}
         onClick={() => setOpen(true)}
       >
+        <Plus size={18} style={{ marginRight: '8px' }} />
         Create NGO
       </Button>
 

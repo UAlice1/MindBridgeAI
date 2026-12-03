@@ -193,8 +193,8 @@ const NGODetailAdmin: React.FC = () => {
             <Button
               variant="ghost"
               onClick={() => navigate('/admin/dashboard')}
-              leftIcon={<ArrowLeft size={18} />}
             >
+              <ArrowLeft size={18} style={{ marginRight: '8px' }} />
               Back to Dashboard
             </Button>
           </HStack>
@@ -203,18 +203,18 @@ const NGODetailAdmin: React.FC = () => {
               <>
                 <Button
                   colorScheme="green"
-                  leftIcon={<CheckCircle size={18} />}
                   onClick={handleApprove}
                   loading={actionLoading}
                 >
+                  <CheckCircle size={18} style={{ marginRight: '8px' }} />
                   Approve NGO
                 </Button>
                 <Button
                   colorScheme="red"
-                  leftIcon={<XCircle size={18} />}
                   onClick={() => setShowRejectForm(true)}
                   loading={actionLoading}
                 >
+                  <XCircle size={18} style={{ marginRight: '8px' }} />
                   Reject NGO
                 </Button>
               </>

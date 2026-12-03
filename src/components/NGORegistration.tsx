@@ -11,7 +11,6 @@ import {
   Text,
   SimpleGrid,
   Card,
-  Select as ChakraSelect,
 } from '@chakra-ui/react';
 import { Building2, ArrowLeft, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -182,8 +181,8 @@ const NGORegistration: React.FC = () => {
           <Button
             variant="ghost"
             onClick={() => navigate('/')}
-            leftIcon={<ArrowLeft size={18} />}
           >
+            <ArrowLeft size={18} style={{ marginRight: '8px' }} />
             Back
           </Button>
         </HStack>
@@ -300,22 +299,25 @@ const NGORegistration: React.FC = () => {
                     <SimpleGrid columns={{ base: 1, md: 2 }} gap={4} w="full">
                       <Box>
                         <Text mb={1} fontWeight="medium">Province *</Text>
-                        <ChakraSelect.Root>
-                          <ChakraSelect.Trigger>
-                            <ChakraSelect.ValueText placeholder="Select province" />
-                          </ChakraSelect.Trigger>
-                          <ChakraSelect.Content>
-                            {rwandaProvinces.map(province => (
-                              <ChakraSelect.Item 
-                                key={province} 
-                                item={province}
-                                onClick={() => setFormData({...formData, province})}
-                              >
-                                {province}
-                              </ChakraSelect.Item>
-                            ))}
-                          </ChakraSelect.Content>
-                        </ChakraSelect.Root>
+                        <select
+                          name="province"
+                          value={formData.province}
+                          onChange={handleInputChange}
+                          required
+                          style={{
+                            width: '100%',
+                            padding: '8px',
+                            borderRadius: '6px',
+                            border: '1px solid #E2E8F0',
+                          }}
+                        >
+                          <option value="">Select province</option>
+                          {rwandaProvinces.map((province) => (
+                            <option key={province} value={province}>
+                              {province}
+                            </option>
+                          ))}
+                        </select>
                       </Box>
 
                       <Box>

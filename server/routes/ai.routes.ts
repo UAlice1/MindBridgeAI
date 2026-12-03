@@ -95,10 +95,10 @@ aiRoutes.post('/chat', rateLimit, asyncHandler(async (req, res) => {
     const completion = await groq.chat.completions.create({
       model: GROQ_MODEL,
       messages: [{ role: 'system', content: getGroqSystemPrompt(lang) }, ...messages],
-      max_tokens: 1024,
+      max_tokens: 2048,  // Increased from 1024 for more detailed responses
       // gpt-oss is a reasoning model: keep reasoning short so replies stay fast
       ...(GROQ_MODEL.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' as const } : {}),
-      temperature: 0.82,
+      temperature: 0.85,  // Slightly more creative (was 0.82)
       top_p: 0.95,
     });
     res.json({ reply: completion.choices[0]?.message?.content ?? '' });
@@ -139,10 +139,10 @@ aiRoutes.post('/huggingface', rateLimit, asyncHandler(async (req, res) => {
       body: JSON.stringify({
         inputs: formatMistralPrompt(messages, lang),
         parameters: {
-          max_new_tokens: 200,
-          temperature: 0.7,
+          max_new_tokens: 600,  // Increased from 200 for detailed, empathetic responses
+          temperature: 0.8,     // Slightly more creative (was 0.7)
           top_p: 0.9,
-          repetition_penalty: 1.2,
+          repetition_penalty: 1.15,  // Slightly lower to allow more natural repetition (was 1.2)
           do_sample: true,
           return_full_text: false,
         },

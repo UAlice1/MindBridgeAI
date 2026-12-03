@@ -6,6 +6,7 @@ import {
   Input, 
   Button, 
   VStack, 
+  HStack,
   Text,
   Card
 } from '@chakra-ui/react';
