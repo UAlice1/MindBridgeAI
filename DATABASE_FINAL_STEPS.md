@@ -137,7 +137,7 @@ YourVoice AI Database Integration
 
 **Connection String:**
 ```
-postgresql://neondb_owner:npg_...@ep-dark-mountain-bd3qiaxv-pooler...
+postgresql://USER:PASSWORD@HOST/DB?sslmode=require
 ```
 
 **Location:** Already in `.env.example`

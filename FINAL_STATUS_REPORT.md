@@ -273,7 +273,7 @@ submittedAt     DateTime
 ### .env
 ```env
 VITE_API_URL=http://localhost:3001/api
-VITE_HUGGINGFACE_API_KEY=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+VITE_HUGGINGFACE_API_KEY=<HUGGINGFACE_API_KEY>
 DATABASE_URL="postgresql://..."
 PORT=3001
 FRONTEND_URL=http://localhost:5173

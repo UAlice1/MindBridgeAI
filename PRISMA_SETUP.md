@@ -31,7 +31,7 @@ This will install:
 Your Neon PostgreSQL connection string is already added to `.env.example`:
 
 ```env
-DATABASE_URL="postgresql://neondb_owner:npg_tQw6fqY3HGTa@ep-dark-mountain-bd3qiaxv-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/DB?sslmode=require"
 ```
 
 **Copy to your `.env` file:**

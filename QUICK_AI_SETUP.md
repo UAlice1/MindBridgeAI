@@ -54,7 +54,7 @@
 8. **Open** `.env` file in your project
 9. **Replace** this line:
    ```
-   VITE_HUGGINGFACE_API_KEY=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   VITE_HUGGINGFACE_API_KEY=<HUGGINGFACE_API_KEY>
    ```
    With:
    ```

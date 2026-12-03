@@ -339,7 +339,7 @@ npm run db:check
 VITE_GROQ_API_KEY=your_groq_api_key_here
 
 # Database (Optional)
-DATABASE_URL="postgresql://neondb_owner:npg_...@ep-dark-mountain..."
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/DB?sslmode=require"
 ```
 
 **Status:**

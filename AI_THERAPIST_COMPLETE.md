@@ -71,7 +71,7 @@ Display to user + Save to database
 
 **Added:**
 ```env
-VITE_HUGGINGFACE_API_KEY=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+VITE_HUGGINGFACE_API_KEY=<HUGGINGFACE_API_KEY>
 ```
 
 ### 4. **Created Documentation** ✅

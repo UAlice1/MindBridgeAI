@@ -9,6 +9,7 @@ import { conversationRoutes } from './routes/conversation.routes';
 import { reportRoutes } from './routes/report.routes';
 import { professionalRoutes } from './routes/professional.routes';
 import { analyticsRoutes } from './routes/analytics.routes';
+import { aiRoutes } from './routes/ai.routes';
 import { errorHandler } from './middleware/errorHandler';
 
 // Load environment variables
@@ -19,14 +20,16 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+// Behind Fly's proxy: use X-Forwarded-For for req.ip (rate limiting)
+app.set('trust proxy', 1);
+const PORT = parseInt(process.env.PORT || '8080', 10);
 
 // Middleware
 app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:5173',
   credentials: true
 }));
-app.use(express.json());
+app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // Health check
@@ -45,6 +48,7 @@ app.use('/api/conversations', conversationRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/professionals', professionalRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Error handling
 app.use(errorHandler);

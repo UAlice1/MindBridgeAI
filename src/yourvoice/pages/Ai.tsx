@@ -43,10 +43,6 @@ export function Chat() {
     if (initialized.current) return
     initialized.current = true
     
-    // Debug: Check if API keys are loaded
-    console.log('🔑 Checking API keys...')
-    console.log('GROQ API KEY:', import.meta.env.VITE_GROQ_API_KEY ? '✅ Loaded (' + import.meta.env.VITE_GROQ_API_KEY.substring(0, 10) + '...)' : '❌ MISSING')
-    console.log('HF API KEY:', import.meta.env.VITE_HUGGINGFACE_API_KEY ? '✅ Loaded (' + import.meta.env.VITE_HUGGINGFACE_API_KEY.substring(0, 10) + '...)' : '❌ MISSING')
     
     const initConversation = async () => {
       try {

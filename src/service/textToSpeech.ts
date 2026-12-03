@@ -27,14 +27,28 @@ class TextToSpeechService {
       this.synthesis = window.speechSynthesis
       this.isSupported = true
       
-      // Load voices (they may load asynchronously)
+      // Load voices immediately
       this.loadVoices()
       
+      // Also set up listener for when voices change (async loading)
       if (this.synthesis.onvoiceschanged !== undefined) {
         this.synthesis.onvoiceschanged = () => {
           this.loadVoices()
+          console.log(`✅ Loaded ${this.voices.length} voices`)
         }
       }
+      
+      // Force load voices after a delay (some browsers need this)
+      setTimeout(() => {
+        this.loadVoices()
+        if (this.voices.length > 0) {
+          console.log(`✅ TTS ready with ${this.voices.length} voices`)
+        } else {
+          console.warn('⚠️ No TTS voices loaded yet')
+        }
+      }, 100)
+    } else {
+      console.warn('⚠️ Speech Synthesis not supported in this browser')
     }
   }
 
@@ -127,6 +141,14 @@ class TextToSpeechService {
 
     // Cancel any ongoing speech
     this.stop()
+    
+    // Force reload voices if empty (some browsers need this)
+    if (this.voices.length === 0) {
+      this.loadVoices()
+      console.log('🔄 Reloading voices...')
+      // Wait a bit for voices to load
+      await new Promise(resolve => setTimeout(resolve, 100))
+    }
 
     return new Promise((resolve, reject) => {
       const utterance = new SpeechSynthesisUtterance(text)
@@ -135,6 +157,9 @@ class TextToSpeechService {
       const voice = this.getVoiceForLanguage(options.language)
       if (voice) {
         utterance.voice = voice
+        console.log(`🎤 Using voice: ${voice.name}`)
+      } else {
+        console.warn('⚠️ No voice found, using default')
       }
 
       // Set emotion-based parameters
@@ -145,16 +170,19 @@ class TextToSpeechService {
 
       // Event handlers
       utterance.onstart = () => {
+        console.log('🔊 TTS started')
         options.onStart?.()
       }
 
       utterance.onend = () => {
+        console.log('✅ TTS ended')
         this.currentUtterance = null
         options.onEnd?.()
         resolve()
       }
 
       utterance.onerror = (event) => {
+        console.error('❌ TTS error:', event.error)
         this.currentUtterance = null
         const error = new Error(`TTS Error: ${event.error}`)
         options.onError?.(error)
@@ -162,7 +190,14 @@ class TextToSpeechService {
       }
 
       this.currentUtterance = utterance
-      this.synthesis.speak(utterance)
+      
+      try {
+        this.synthesis.speak(utterance)
+        console.log(`🗣️ Speaking: "${text.substring(0, 50)}..."`)
+      } catch (error) {
+        console.error('❌ Failed to speak:', error)
+        reject(error)
+      }
     })
   }
 

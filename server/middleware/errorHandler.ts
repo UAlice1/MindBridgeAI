@@ -19,7 +19,8 @@ export const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  console.error('❌ Error:', err);
+  // Log stack/message only: util.inspect crashes on some ZodError objects
+  console.error('❌ Error:', err?.stack || err?.message || String(err));
 
   // Zod validation errors
   if (err instanceof ZodError) {

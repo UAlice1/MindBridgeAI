@@ -11,7 +11,7 @@ Both API keys have been successfully added to your `.env` file and the servers h
 
 ### ✅ Configured API Keys
 
-1. **Groq API Key**: `gsk_xDNvtnUayfMI9owJmc5F...` ✅
+1. **Groq API Key**: `<GROQ_API_KEY>...` ✅
    - **Purpose**: Powers the text chat AI (Llama 3.3 70B model)
    - **Status**: Active and ready
 

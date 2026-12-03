@@ -155,7 +155,7 @@ npx prisma studio
 
 **Connection String:**
 ```
-postgresql://neondb_owner:npg_tQw6fqY3HGTa@ep-dark-mountain-bd3qiaxv-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+postgresql://USER:PASSWORD@HOST/DB?sslmode=require
 ```
 
 Already configured in `.env.example` - just copy to `.env`!

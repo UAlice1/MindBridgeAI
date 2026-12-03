@@ -48,11 +48,11 @@ The Hugging Face AI therapist integration is **COMPLETE** and ready to use! Here
 1. Open your `.env` file in the root directory
 2. Find this line:
    ```
-   VITE_HUGGINGFACE_API_KEY=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   VITE_HUGGINGFACE_API_KEY=<HUGGINGFACE_API_KEY>
    ```
 3. Replace the `hf_xxx...` with your **actual token**:
    ```
-   VITE_HUGGINGFACE_API_KEY=hf_YourRealTokenHere123456789...
+   VITE_HUGGINGFACE_API_KEY=<HUGGINGFACE_API_KEY>...
    ```
 4. Save the file
 

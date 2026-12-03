@@ -26,7 +26,11 @@ export type {
 export type {
   LoginRequest,
   RegisterRequest,
-  User,
+  Professional,
+  ProfessionalRole,
+  LoginResponse as ProfessionalLoginResponse,
+  UpdateProfileRequest,
+  ChangePasswordRequest,
 } from './professional.api';
 
 // Re-export types from report.api

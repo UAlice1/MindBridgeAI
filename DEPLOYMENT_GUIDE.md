@@ -88,7 +88,7 @@ VITE_API_URL=https://your-backend.onrender.com/api
 **Create `server/.env.production`:**
 ```env
 # Backend environment variables for production
-DATABASE_URL=postgresql://neondb_owner:npg_tQw6fqY3HGTa@ep-dark-mountain-bd3qiaxv-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
 JWT_SECRET=your-super-secret-jwt-key-change-this-12345
 NODE_ENV=production
 PORT=3001
@@ -133,7 +133,7 @@ git push -u origin main
 #### Step 3: Add Environment Variables
 In Render dashboard, add these:
 ```
-DATABASE_URL=postgresql://neondb_owner:npg_tQw6fqY3HGTa@ep-dark-mountain-bd3qiaxv-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
 JWT_SECRET=your-super-secret-jwt-key-12345
 NODE_ENV=production
 PORT=3001

@@ -142,18 +142,47 @@ export default function AvatarChatScreen({
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition
 
     if (!SpeechRecognitionAPI) {
+      console.error('❌ Speech Recognition not supported')
       toaster.create({
         title: language === 'rw' ? 'Ijwi ntishoboka' : 'Voice not supported',
         description:
           language === 'rw'
-            ? 'Iyi porogaramu ntiyemera ijwi'
-            : 'Voice input is not supported in this browser',
+            ? 'Iyi porogaramu ntiyemera ijwi. Gerageza Chrome cyangwa Edge.'
+            : 'Voice input is not supported in this browser. Please use Chrome or Edge.',
         type: 'error',
-        duration: 3000,
+        duration: 5000,
       })
       return
     }
 
+    // Check microphone permission
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(stream => {
+          console.log('✅ Microphone permission granted')
+          stream.getTracks().forEach(track => track.stop())
+          // Continue with recognition
+          startRecognition(SpeechRecognitionAPI)
+        })
+        .catch(error => {
+          console.error('❌ Microphone permission denied:', error)
+          toaster.create({
+            title: language === 'rw' ? 'Mikoro iyemerewe' : 'Microphone access needed',
+            description:
+              language === 'rw'
+                ? 'Emera mikoro kugirango tuvugane'
+                : 'Please allow microphone access to use voice chat',
+            type: 'error',
+            duration: 5000,
+          })
+        })
+    } else {
+      // No getUserMedia, try recognition anyway
+      startRecognition(SpeechRecognitionAPI)
+    }
+  }, [language, isSpeaking])
+
+  const startRecognition = useCallback((SpeechRecognitionAPI: any) => {
     // Stop any ongoing speech
     if (isSpeaking) {
       ttsService.stop()
@@ -164,12 +193,11 @@ export default function AvatarChatScreen({
     const recognition = new SpeechRecognitionAPI()
     recognition.continuous = false
     recognition.interimResults = true
-    // Note: Most browsers don't support 'rw-RW', so we use 'en-US' as fallback
-    // The AI will still respond in Kinyarwanda based on the text content
-    recognition.lang = language === 'rw' ? 'en-US' : 'en-US'
+    recognition.lang = 'en-US' // Most widely supported
     
+    console.log('🎙️ Starting speech recognition...')
     if (language === 'rw') {
-      console.log('Kinyarwanda mode: Using English speech recognition, AI will respond in Kinyarwanda')
+      console.log('ℹ️ Kinyarwanda mode: Using English speech recognition, AI will respond in Kinyarwanda')
     }
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
@@ -181,16 +209,27 @@ export default function AvatarChatScreen({
         }
       }
       if (final) {
+        console.log('✅ Recognized:', final)
         setTranscript(final)
         handleSend(final)
       }
     }
 
     recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      console.error('Speech recognition error:', event.error)
+      console.error('❌ Speech recognition error:', event.error)
       setIsListening(false)
       
-      if (event.error !== 'no-speech') {
+      if (event.error === 'not-allowed') {
+        toaster.create({
+          title: language === 'rw' ? 'Mikoro yahawe' : 'Microphone blocked',
+          description:
+            language === 'rw'
+              ? 'Emera mikoro mu settings za browser'
+              : 'Please enable microphone access in your browser settings',
+          type: 'error',
+          duration: 5000,
+        })
+      } else if (event.error !== 'no-speech') {
         toaster.create({
           title: language === 'rw' ? 'Ikosa' : 'Error',
           description:
@@ -204,13 +243,30 @@ export default function AvatarChatScreen({
     }
 
     recognition.onend = () => {
+      console.log('🛑 Speech recognition ended')
       setIsListening(false)
     }
 
     recognitionRef.current = recognition
-    recognition.start()
-    setIsListening(true)
-  }, [language, isSpeaking])
+    
+    try {
+      recognition.start()
+      setIsListening(true)
+      console.log('🎤 Listening...')
+    } catch (error) {
+      console.error('❌ Failed to start recognition:', error)
+      setIsListening(false)
+      toaster.create({
+        title: language === 'rw' ? 'Ikosa' : 'Error',
+        description:
+          language === 'rw'
+            ? 'Ntishobora gutangira kumva. Gerageza nanone.'
+            : 'Could not start listening. Please try again.',
+        type: 'error',
+        duration: 3000,
+      })
+    }
+  }, [language, isSpeaking, handleSend])
 
   /**
    * Stop voice recording

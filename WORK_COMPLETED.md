@@ -93,7 +93,7 @@ Display to user + Save to database
 **Updated:**
 ```env
 # Hugging Face API Key (optional - works without it)
-VITE_HUGGINGFACE_API_KEY=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+VITE_HUGGINGFACE_API_KEY=<HUGGINGFACE_API_KEY>
 ```
 
 ### **4. Visual Status Indicators** ✅

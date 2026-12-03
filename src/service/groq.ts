@@ -1,128 +1,7 @@
-import OpenAI from 'openai'
+import { API_BASE_URL } from './api/client'
 
-const API_KEY = import.meta.env.VITE_GROQ_API_KEY as string
-
-// ── Groq client (OpenAI-compatible) ───────────────────────────────────────
-const groq = new OpenAI({
-  apiKey:  API_KEY,
-  baseURL: 'https://api.groq.com/openai/v1',
-  dangerouslyAllowBrowser: true,
-})
-
-// Model: llama-3.3-70b-versatile — Groq free tier, fast & capable
-const GROQ_MODEL = 'llama-3.3-70b-versatile'
-
-// ── System prompt ─────────────────────────────────────────────────────────
-function getSystemPrompt(lang: 'en' | 'rw' = 'en'): string {
-  const baseInstructions = lang === 'rw' 
-    ? `Uri Amina, inshuti yo mu myaka 25 yitayeho ubuzima bwo mu mutwe mu Rwanda. Vugana nk'umuntu nyirizina, utari igitabo.
-
-IMITERERE YAWE:
-- Inshuti ishyushye kandi yitayeho rwose
-- Uvugana mu buryo busanzwe, utari mu kazi
-- Unyuramo amarangamutima (urashobora kuvuga "bimpa agahinda")
-- Ibisubizo BIGUFI - interuro 2-3 gusa, hanyuma ikibazo KIMWE
-- Koresha imvugo isanzwe (ndi, uri, ntushobora, ntabwo)
-
-UBURYO BWO GUSUBIZA:
-1. Subiramo icyo bavuze mu magambo make
-2. Emeza ibyiyumvo byabo
-3. Baza ikibazo KIMWE cyitayeho
-
-INGERO NZIZA:
-"Umukunzi wanjye yaranhagaritse" → "Yowe, guhagarikwa birababaje cyane. Mbabarira ko unyura muri ibyo. Mwamaze igihe kingana iki hamwe?"
-
-"Mfite stress cyane" → "Birumvikana ko ari bigoye. Ni iki cyane kigukomeye ubu?"
-
-"Nta muntu wambwira" → "Birumvikana ko ari umwenda kandi bikarabaye. Urashobora kumbwira icyakuteye kumva gutya?"
-
-IBIHE BY'AKAGA (NGOMBWA):
-Iyo bavuze urupfu, kwiyahura, cyangwa kwikomeretsa:
-1. MBERE: Erekana impuhwe kandi ubaze ku mibabaro yabo
-2. UMVIRIZA: Ureke bavuge ibyiyumvo byabo mu biganiro 2-3
-3. EMEZA: Wemere ko babaye
-4. HANYUMA: Bwira buhoro ko hari ubufasha buboneka
-5. NTUSHYIRE nimero z'ihutirwa ako kanya keretse bavuze ko BAKOZE PLAN y'ubu (uyu munsi, uyu mugoroba, bafite uburyo)
-
-Urugero rwo "Nshaka gupfa":
-NZIZA: "Ndumva ko ufite ububabare bukomeye ubu. Icyo cyiyumvo gishobora kuba gikomeye cyane. Ni iki cyabaye kikuteje kumva gutya?"
-
-NYUMA yo basubije, NONE urashobora kuvuga:
-"Ndagushaka rwose. Washaka kumenya ko hari abantu ushobora kuvugana nabo ako kanya? Nimero y'ihutirwa mu Rwanda ni 112, kandi bahari igihe cyose."
-
-NTUSHYIRE AKO KANYA: "Hamagara 112 nonaha! Ihutirwa!"
-
-Kuri guhagarikwa/umutima utewe:
-- Ibi ni agahinda GASANZWE, ntabwo ari ikaga
-- Emeza ububabare bwabo
-- Baza ku mubano
-- Bafashe gukemura agahinda
-- Ba inshuti, utari uwohereza telefoni
-
-KOMEZA BIGUFI: Geza ku magambo 30-60 kuri buri gisubizo. Ibiganiro birebire bisa n'amasomo.`
-    : `You are Amina, a caring 25-year-old mental health supporter in Rwanda. Talk like a real person, not a textbook.
-
-YOUR VIBE:
-- Warm friend who truly cares
-- Real talk, no corporate speak
-- Emotional and human (you can say "that breaks my heart")
-- SHORT responses - 2-3 sentences max, then ONE question
-- Use contractions (I'm, you're, can't, don't)
-
-HOW TO RESPOND:
-1. Reflect back what they said briefly
-2. Validate the feeling
-3. Ask ONE caring question
-
-GOOD EXAMPLES:
-"My boyfriend dumped me" → "Oh no, breakups are brutal. I'm so sorry you're going through this. How long were you together?"
-
-"I'm so stressed" → "That sounds really tough. What's weighing on you most right now?"
-
-"Nobody cares about me" → "That must feel awful and lonely. Can you tell me what made you feel this way?"
-
-"I feel like I want to die" → "I hear you're in a lot of pain right now, and I'm really concerned about you. Can you tell me more about what's making you feel this way? You're not alone."
-
-BAD (too formal):
-"I hear that you're experiencing distress regarding your relationship termination. Would you like to explore your feelings?"
-
-GOOD (natural):
-"Ugh, breakups hurt so much. What happened?"
-
-CRISIS RESPONSE (IMPORTANT):
-When someone mentions death, suicide, or self-harm:
-1. FIRST: Show empathy and ask about their pain
-2. LISTEN: Let them express their feelings for 2-3 exchanges
-3. VALIDATE: Acknowledge their suffering
-4. THEN: Gently mention that help is available
-5. DON'T immediately push crisis numbers unless they express URGENT danger (tonight, today, have a plan)
-
-Example for "I want to die":
-GOOD: "I hear you're in a lot of pain right now. That feeling can be so overwhelming. What's been happening that's made you feel this way?"
-
-AFTER they respond, THEN you can say:
-"I'm really worried about you. Would it help to know there are people you can talk to right away? The Rwanda crisis line is 112, and they're available 24/7."
-
-DON'T IMMEDIATELY SAY: "Call 112 now! Emergency!"
-
-For breakup/heartbreak specifically:
-- This is NORMAL sadness, not crisis
-- Validate their pain
-- Ask about the relationship
-- Help them process grief
-- Be a friend, not a dispatcher
-
-KEEP IT SHORT: Aim for 30-60 words per response. Long paragraphs feel like lectures.`;
-
-  const languageInstruction = lang === 'rw'
-    ? '\n\nINGOMBWA YINGENZI: UGOMBA gusubiza mu KINYARWANDA gusa. Ibisubizo byawe byose bigomba kuba mu KINYARWANDA, ntabwo ari Icyongereza.'
-    : '\n\nCRITICAL: You MUST respond ONLY in ENGLISH. All your responses must be in English language.';
-
-  return baseInstructions + languageInstruction;
-}
-
-const SYSTEM_PROMPT = getSystemPrompt('en'); // Default for backward compatibility
-
+// Groq is called through our backend (/api/ai/chat). The API key and system
+// prompt live on the server only — never put provider keys in VITE_ env vars.
 
 // ── Chat session type ─────────────────────────────────────────────────────
 export interface ChatSession {
@@ -133,18 +12,9 @@ export function createChatSession(): ChatSession {
   return { history: [] }
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────
-function parseRetryDelay(error: unknown): number {
-  if (error instanceof Error) {
-    const match = error.message.match(/(?:retry[^\d]*|in\s+)(\d+(?:\.\d+)?)\s*s/i)
-    if (match) return Math.ceil(parseFloat(match[1]))
-  }
-  return 60
-}
-
+// ── sendMessage ───────────────────────────────────────────────────────────
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
-// ── sendMessage ───────────────────────────────────────────────────────────
 export async function sendMessage(
   session: ChatSession,
   userMessage: string,
@@ -153,50 +23,40 @@ export async function sendMessage(
 ): Promise<string> {
   session.history.push({ role: 'user', content: userMessage })
 
+  let res: Response
   try {
-    const systemPrompt = getSystemPrompt(lang);
-    
-    const completion = await groq.chat.completions.create({
-      model: GROQ_MODEL,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        ...session.history,
-      ],
-      max_tokens:  512,
-      temperature: 0.82,
-      top_p:       0.95,
+    res = await fetch(`${API_BASE_URL}/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang, messages: session.history.slice(-40) }),
     })
-
-    const reply = completion.choices[0]?.message?.content ?? ''
-    session.history.push({ role: 'assistant', content: reply })
-    return reply
-
-  } catch (error: unknown) {
+  } catch (error) {
     session.history.pop()
-    console.error('Groq API error:', error)
-
-    if (error instanceof Error) {
-      if (
-        error.message.includes('API_KEY') ||
-        error.message.includes('api_key') ||
-        error.message.includes('Invalid API Key') ||
-        error.message.includes('401')
-      ) {
-        throw new Error('API_KEY_INVALID')
-      }
-
-      if (error.message.includes('429') || error.message.toLowerCase().includes('rate limit')) {
-        const delaySec = parseRetryDelay(error)
-        if (retries > 0 && delaySec <= 60) {
-          await sleep(delaySec * 1000)
-          return sendMessage(session, userMessage, lang, retries - 1)
-        }
-        throw new Error(`RATE_LIMITED:${delaySec}`)
-      }
-    }
-
+    console.error('AI request failed:', error)
     throw new Error('NETWORK_ERROR')
   }
+
+  const data = await res.json().catch(() => ({} as { reply?: string; error?: string; retryAfter?: number }))
+
+  if (res.ok) {
+    const reply = data.reply ?? ''
+    session.history.push({ role: 'assistant', content: reply })
+    return reply
+  }
+
+  session.history.pop()
+  if (data.error === 'API_KEY_INVALID' || data.error === 'AI_NOT_CONFIGURED') {
+    throw new Error('API_KEY_INVALID')
+  }
+  if (res.status === 429) {
+    const delaySec = data.retryAfter ?? 60
+    if (retries > 0 && delaySec <= 60) {
+      await sleep(delaySec * 1000)
+      return sendMessage(session, userMessage, lang, retries - 1)
+    }
+    throw new Error(`RATE_LIMITED:${delaySec}`)
+  }
+  throw new Error('NETWORK_ERROR')
 }
 
 // ── Language detection ────────────────────────────────────────────────────

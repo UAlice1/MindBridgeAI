@@ -7,15 +7,19 @@ WORKDIR /app
 COPY package*.json ./
 COPY tsconfig*.json ./
 
+# Copy prisma schema BEFORE npm ci (needed for postinstall)
+COPY prisma ./prisma
+
 # Install ALL dependencies (including dev dependencies for build)
 RUN npm ci
 
 # Copy source code
 COPY . .
 
-# Build frontend and backend
+# Build frontend. NEVER pass API keys as build args: VITE_* vars are
+# embedded in the public JS bundle. AI keys are runtime secrets
+# (fly secrets set GROQ_API_KEY=...) read by the server only.
 RUN npm run build
-RUN npm run build:backend
 
 # Production stage
 FROM node:20-alpine
@@ -25,19 +29,24 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install only production dependencies
-RUN npm ci --omit=dev
-
-# Copy built files from builder
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/server ./server
+# Copy prisma schema BEFORE npm ci (needed for postinstall)
 COPY --from=builder /app/prisma ./prisma
 
-# Generate Prisma client
-RUN npx prisma generate
+# Install ALL dependencies (we need dev dependencies for tsx to run TypeScript)
+RUN npm ci
+
+# Copy built frontend
+COPY --from=builder /app/dist ./dist
+
+# Copy server source files (will run with tsx)
+COPY --from=builder /app/server ./server
 
 # Expose port
 EXPOSE 8080
 
-# Start backend (which serves frontend static files)
-CMD ["npm", "run", "start:backend"]
+# Set environment to production
+ENV NODE_ENV=production
+ENV PORT=8080
+
+# Start backend using tsx (TypeScript execution)
+CMD ["npx", "tsx", "server/index.ts"]

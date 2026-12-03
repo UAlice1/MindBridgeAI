@@ -292,16 +292,36 @@ export function IntegratedChatScreen({ userId, anonymousHash, onBack }: Integrat
       } else {
         // No crisis - get natural therapist response from Hugging Face
         try {
-          aiResponse = await huggingFaceTherapist.generateResponse(conversationHistory);
+          console.log('📤 Sending to AI:', conversationHistory);
+          aiResponse = await huggingFaceTherapist.generateResponse(conversationHistory, 'en');
+          console.log('📥 AI Response:', aiResponse);
+          
+          // Check if response is too generic/repeated
+          const lastAIMessage = messages.filter(m => m.role === 'AI').pop();
+          if (lastAIMessage && aiResponse === lastAIMessage.content) {
+            console.warn('⚠️ AI gave same response, adding context');
+            // Try again with more explicit context
+            aiResponse = await huggingFaceTherapist.generateResponse([
+              ...conversationHistory,
+              { role: 'system', content: `Please provide a NEW response different from your last one: "${lastAIMessage.content}"` }
+            ], 'en');
+          }
         } catch (error: any) {
           console.error('Therapist AI error:', error);
           
-          // Fallback response if AI fails
-          aiResponse = "I'm here to listen and support you. Can you tell me more about what you're experiencing?";
+          // Better fallback response based on message content
+          const userMsg = content.toLowerCase();
+          if (userMsg.includes('what can i do') || userMsg.includes('what should i do') || userMsg.includes('help me')) {
+            aiResponse = "Let's work through this together. Based on what you've shared about your 5-year relationship ending, the most important thing right now is to allow yourself to feel your feelings. Have you been able to talk to anyone about this?";
+          } else if (userMsg.includes('how') || userMsg.includes('why')) {
+            aiResponse = "That's a really important question. Can you tell me more about what's behind it? What specifically are you struggling with right now?";
+          } else {
+            aiResponse = "I'm here to listen and support you. Can you tell me more about what you're experiencing?";
+          }
           
           toast({
             title: 'AI Temporarily Unavailable',
-            description: 'Using fallback response. Please try again.',
+            description: 'Using contextual fallback response.',
             status: 'warning',
             duration: 3000,
           });

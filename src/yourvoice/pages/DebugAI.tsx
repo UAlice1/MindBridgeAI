@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { smartAI } from '../../service/smartAI'
 import { huggingFaceTherapist } from '../../service/huggingface'
 import { createChatSession, sendMessage } from '../../service/groq'
+import { API_BASE_URL } from '../../service/api/client'
 
 export function DebugAI() {
   const [logs, setLogs] = useState<string[]>([])
@@ -13,8 +14,8 @@ export function DebugAI() {
 
   const checkEnvVars = () => {
     addLog('=== Checking Environment Variables ===')
-    addLog(`VITE_GROQ_API_KEY: ${import.meta.env.VITE_GROQ_API_KEY ? 'EXISTS (length: ' + import.meta.env.VITE_GROQ_API_KEY.length + ')' : '❌ MISSING'}`)
-    addLog(`VITE_HUGGINGFACE_API_KEY: ${import.meta.env.VITE_HUGGINGFACE_API_KEY ? 'EXISTS (length: ' + import.meta.env.VITE_HUGGINGFACE_API_KEY.length + ')' : '❌ MISSING'}`)
+    addLog('API keys are server-side only; checking backend status...')
+    fetch(`${API_BASE_URL}/ai/status`).then(r => r.json()).then(s => addLog(`Backend AI status: groq=${s.groq ? '✅' : '❌'} huggingface=${s.huggingface ? '✅' : '❌'}`)).catch(e => addLog('❌ Backend unreachable: ' + e.message))
     addLog(`HuggingFace configured: ${huggingFaceTherapist.isConfigured() ? '✅ YES' : '❌ NO'}`)
   }
 
